@@ -82,7 +82,6 @@ class Exam(models.Model):
 
 class LessonExam(Exam):
     lesson = models.OneToOneField(Lesson, on_delete=models.CASCADE)
-    exam = models.ForeignKey(Exam, on_delete=models.CASCADE)
 
 
 class LessonExamResult(models.Model):
