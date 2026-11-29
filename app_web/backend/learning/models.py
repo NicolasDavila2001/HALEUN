@@ -80,17 +80,24 @@ class Exam(models.Model):
     created_at = models.DateTimeField()
 
 
-class LessonExam(models.Model):
-    lesson = models.ForeignKey(Lesson, on_delete=models.CASCADE)
+class LessonExam(Exam):
+    lesson = models.OneToOneField(Lesson, on_delete=models.CASCADE)
     exam = models.ForeignKey(Exam, on_delete=models.CASCADE)
+
+
+class LessonExamResult(models.Model):
+    exam = models.ForeignKey(LessonExam, on_delete=models.CASCADE)
     score = models.IntegerField()
     approved = models.BooleanField()
 
 
-class DiagnosticExam(models.Model):
-    learner = models.ForeignKey(User, on_delete=models.CASCADE)
-    exam = models.ForeignKey(Exam, on_delete=models.CASCADE)
+class DiagnosticExam(Exam):
     language = models.ForeignKey(Language, on_delete=models.CASCADE)
+
+
+class DiagnosticExamResult(models.Model):
+    exam = models.ForeignKey(DiagnosticExam, on_delete=models.CASCADE)
+    learner = models.ForeignKey(User, on_delete=models.CASCADE)
     level_assesed = models.CharField(max_length=10)
 
 
