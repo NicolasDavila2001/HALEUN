@@ -7,6 +7,9 @@ class Topic(models.Model):
     created_by = models.ForeignKey(User, on_delete=models.CASCADE)
     created_at = models.DateTimeField()
 
+    def __str__(self):
+        return str(self.name)
+
 
 class GrammarTopic(Topic):
     rule_name = models.CharField(max_length=150)
@@ -24,6 +27,9 @@ class Language(models.Model):
     created_by = models.ForeignKey(User, on_delete=models.CASCADE)
     created_at = models.DateTimeField()
 
+    def __str__(self):
+        return str(self.name)
+
 
 class Level(models.Model):
     language = models.ForeignKey(Language, on_delete=models.CASCADE)
@@ -34,6 +40,9 @@ class Level(models.Model):
     created_by = models.ForeignKey(User, on_delete=models.CASCADE)
     created_at = models.DateTimeField()
 
+    def __str__(self):
+        return str(self.code)
+
 
 class Unit(models.Model):
     level = models.ForeignKey(Level, on_delete=models.CASCADE)
@@ -42,6 +51,9 @@ class Unit(models.Model):
     objective = models.TextField()
     created_by = models.ForeignKey(User, on_delete=models.CASCADE)
     created_at = models.DateTimeField()
+
+    def __str__(self):
+        return str(self.title)
 
 
 class Lesson(models.Model):
@@ -52,6 +64,9 @@ class Lesson(models.Model):
     created_by = models.ForeignKey(User, on_delete=models.CASCADE)
     created_at = models.DateTimeField()
 
+    def __str__(self):
+        return str(self.title)
+
 
 class RoleplayScenario(models.Model):
     title = models.CharField(max_length=150)
@@ -59,6 +74,9 @@ class RoleplayScenario(models.Model):
     context = models.TextField()
     created_by = models.ForeignKey(User, on_delete=models.CASCADE)
     created_at = models.DateTimeField()
+
+    def __str__(self):
+        return str(self.title)
 
 
 class RoleplayLesson(Lesson):
@@ -75,9 +93,13 @@ class VocabularyLesson(Lesson):
 
 
 class Exam(models.Model):
+    title = models.CharField(max_length=100)
     max_score = models.IntegerField()
     created_by = models.ForeignKey(User, on_delete=models.CASCADE)
     created_at = models.DateTimeField()
+
+    def __str__(self):
+        return str(self.title)
 
 
 class LessonExam(Exam):
@@ -86,8 +108,15 @@ class LessonExam(Exam):
 
 class LessonExamResult(models.Model):
     exam = models.ForeignKey(LessonExam, on_delete=models.CASCADE)
+    learner = models.ForeignKey(User, on_delete=models.CASCADE)
     score = models.IntegerField()
     approved = models.BooleanField()
+
+    def __str__(self):
+        title = str(LessonExam.objects.get(pk=self.exam).title)
+        title += "-"
+        title += str(User.objects.get(pk=self.learner))
+        return str(title)
 
 
 class DiagnosticExam(Exam):
@@ -99,15 +128,27 @@ class DiagnosticExamResult(models.Model):
     learner = models.ForeignKey(User, on_delete=models.CASCADE)
     level_assesed = models.CharField(max_length=10)
 
+    def __str__(self):
+        title = str(LessonExam.objects.get(pk=self.exam).title)
+        title += "-"
+        title += str(User.objects.get(pk=self.learner))
+        return str(title)
+
 
 class Question(models.Model):
     exam = models.ForeignKey(Exam, on_delete=models.CASCADE)
     prompt_text = models.TextField()
     expected_answer = models.TextField()
 
+    def __str__(self):
+        return str(self.prompt_text)
+
 
 class AIProvider(models.Model):
     name = models.CharField(max_length=100)
+    
+    def __str__(self):
+        return str(self.name)
 
 
 class AIConnection(models.Model):
@@ -122,6 +163,9 @@ class AIModel(models.Model):
     name = models.CharField(max_length=100)
     release_date = models.DateField()
     supported_languages = models.ManyToManyField(Language)
+
+    def __str__(self):
+        return str(self.name)
 
 
 class LLM(AIModel):
@@ -138,6 +182,9 @@ class Voice(models.Model):
     tts_model = models.ForeignKey(TTS, on_delete=models.CASCADE)
     name = models.CharField(max_length=100)
     quality = models.CharField(max_length=50)
+
+    def __str__(self):
+        return str(self.name)
 
 
 class STT(AIModel):
