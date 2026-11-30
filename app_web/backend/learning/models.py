@@ -108,15 +108,13 @@ class LessonExam(Exam):
 
 class LessonExamResult(models.Model):
     exam = models.ForeignKey(LessonExam, on_delete=models.CASCADE)
+    codename = models.CharField(max_length=100)
     learner = models.ForeignKey(User, on_delete=models.CASCADE)
     score = models.IntegerField()
     approved = models.BooleanField()
 
     def __str__(self):
-        title = str(LessonExam.objects.get(pk=self.exam).title)
-        title += "-"
-        title += str(User.objects.get(pk=self.learner))
-        return str(title)
+        return str(self.codename)
 
 
 class DiagnosticExam(Exam):
@@ -125,14 +123,12 @@ class DiagnosticExam(Exam):
 
 class DiagnosticExamResult(models.Model):
     exam = models.ForeignKey(DiagnosticExam, on_delete=models.CASCADE)
+    codename = models.CharField(max_length=100)
     learner = models.ForeignKey(User, on_delete=models.CASCADE)
     level_assesed = models.CharField(max_length=10)
 
     def __str__(self):
-        title = str(LessonExam.objects.get(pk=self.exam).title)
-        title += "-"
-        title += str(User.objects.get(pk=self.learner))
-        return str(title)
+        return str(self.codename)
 
 
 class Question(models.Model):
