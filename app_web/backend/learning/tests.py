@@ -329,3 +329,185 @@ class HaleunSchemaAndSeedTests(TestCase):
         response = client.get('/api/health/')
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(response.data['status'], 'ok')
+
+
+class Fase1AuthAndOnboardingTests(TestCase):
+    def setUp(self):
+        self.client = APIClient()
+        call_command('seed_haleun')
+
+    def test_register_rejects_invalid_emails_mismatched_passwords_and_duplicates(self):
+        bad_domain = self.client.post(
+            '/api/auth/register/',
+            {
+                'name': 'Usuario Externo',
+                'email': 'externo@gmail.com',
+                'program': 'Ingeniería',
+                'password': 'StrongPassword123!',
+                'password_confirm': 'StrongPassword123!',
+            },
+            format='json',
+        )
+        self.assertEqual(bad_domain.status_code, status.HTTP_400_BAD_REQUEST)
+
+        mismatch = self.client.post(
+            '/api/auth/register/',
+            {
+                'name': 'Estudiante UNAL',
+                'email': 'nuevo@unal.edu.co',
+                'program': 'Ingeniería',
+                'password': 'StrongPassword123!',
+                'password_confirm': 'DifferentPassword123!',
+            },
+            format='json',
+        )
+        self.assertEqual(mismatch.status_code, status.HTTP_400_BAD_REQUEST)
+
+        duplicate = self.client.post(
+            '/api/auth/register/',
+            {
+                'name': 'Duplicado',
+                'email': 'ADMIN.HALEUN@unal.edu.co',
+                'program': 'Ingeniería',
+                'password': 'StrongPassword123!',
+                'password_confirm': 'StrongPassword123!',
+            },
+            format='json',
+        )
+        self.assertEqual(duplicate.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_register_creates_learner_connection_and_issues_jwt(self):
+        response = self.client.post(
+            '/api/auth/register/',
+            {
+                'name': 'Sara Sepúlveda',
+                'email': '  ssepulveda@UNAL.EDU.CO ',
+                'program': 'Ingeniería de Sistemas',
+                'password': 'StrongPassword123!',
+                'password_confirm': 'StrongPassword123!',
+            },
+            format='json',
+        )
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        self.assertIn('access', response.data)
+        self.assertIn('refresh', response.data)
+        user_data = response.data['user']
+        self.assertEqual(user_data['email'], 'ssepulveda@unal.edu.co')
+        self.assertEqual(user_data['role'], 'learner')
+        self.assertTrue(user_data['needs_onboarding'])
+        self.assertEqual(user_data['learner']['available_tokens'], 50000)
+        self.assertEqual(user_data['learner']['selected_provider']['slug'], 'google-gemini')
+
+    def test_login_normalizes_email_and_blocks_restricted_users(self):
+        self.client.post(
+            '/api/auth/register/',
+            {
+                'name': 'Estudiante Login',
+                'email': 'login.test@unal.edu.co',
+                'program': 'Matemáticas',
+                'password': 'StrongPassword123!',
+            },
+            format='json',
+        )
+        ok_res = self.client.post(
+            '/api/auth/token/',
+            {'email': 'LOGIN.TEST@UNAL.EDU.CO', 'password': 'StrongPassword123!'},
+            format='json',
+        )
+        self.assertEqual(ok_res.status_code, status.HTTP_200_OK)
+        self.assertEqual(ok_res.data['user']['email'], 'login.test@unal.edu.co')
+
+        User.objects.filter(email='login.test@unal.edu.co').update(is_restricted=True)
+        blocked_res = self.client.post(
+            '/api/auth/token/',
+            {'email': 'login.test@unal.edu.co', 'password': 'StrongPassword123!'},
+            format='json',
+        )
+        self.assertEqual(blocked_res.status_code, status.HTTP_401_UNAUTHORIZED)
+
+    def test_me_endpoint_auth_patch_and_restricted_block(self):
+        unauth = self.client.get('/api/auth/me/')
+        self.assertEqual(unauth.status_code, status.HTTP_401_UNAUTHORIZED)
+
+        reg = self.client.post(
+            '/api/auth/register/',
+            {
+                'name': 'Perfil Inicial',
+                'email': 'perfil@unal.edu.co',
+                'program': 'Física',
+                'password': 'StrongPassword123!',
+            },
+            format='json',
+        )
+        access = reg.data['access']
+        self.client.credentials(HTTP_AUTHORIZATION=f'Bearer {access}')
+
+        get_res = self.client.get('/api/auth/me/')
+        self.assertEqual(get_res.status_code, status.HTTP_200_OK)
+        self.assertEqual(get_res.data['learner']['program'], 'Física')
+
+        patch_res = self.client.patch(
+            '/api/auth/me/',
+            {'name': 'Perfil Actualizado', 'program': 'Ingeniería Eléctrica'},
+            format='json',
+        )
+        self.assertEqual(patch_res.status_code, status.HTTP_200_OK)
+        self.assertEqual(patch_res.data['name'], 'Perfil Actualizado')
+        self.assertEqual(patch_res.data['learner']['program'], 'Ingeniería Eléctrica')
+
+        User.objects.filter(email='perfil@unal.edu.co').update(is_restricted=True)
+        restricted_res = self.client.get('/api/auth/me/')
+        self.assertEqual(restricted_res.status_code, status.HTTP_403_FORBIDDEN)
+
+    def test_logout_blacklists_refresh_token(self):
+        reg = self.client.post(
+            '/api/auth/register/',
+            {
+                'name': 'Logout Test',
+                'email': 'logout@unal.edu.co',
+                'program': 'Biología',
+                'password': 'StrongPassword123!',
+            },
+            format='json',
+        )
+        self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {reg.data['access']}")
+        logout_res = self.client.post(
+            '/api/auth/logout/',
+            {'refresh': reg.data['refresh']},
+            format='json',
+        )
+        self.assertEqual(logout_res.status_code, status.HTTP_200_OK)
+
+        refresh_res = self.client.post(
+            '/api/auth/token/refresh/',
+            {'refresh': reg.data['refresh']},
+            format='json',
+        )
+        self.assertEqual(refresh_res.status_code, status.HTTP_401_UNAUTHORIZED)
+
+    def test_onboarding_start_lowest_assigns_a1_and_blocks_admin(self):
+        reg = self.client.post(
+            '/api/auth/register/',
+            {
+                'name': 'Onboarding Student',
+                'email': 'onboard@unal.edu.co',
+                'program': 'Química',
+                'password': 'StrongPassword123!',
+            },
+            format='json',
+        )
+        self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {reg.data['access']}")
+        onboard_res = self.client.post('/api/onboarding/start-lowest/', {}, format='json')
+        self.assertEqual(onboard_res.status_code, status.HTTP_200_OK)
+        self.assertFalse(onboard_res.data['needs_onboarding'])
+        self.assertEqual(onboard_res.data['learner']['level']['code'], 'A1')
+
+        admin_login = self.client.post(
+            '/api/auth/token/',
+            {'email': 'admin.haleun@unal.edu.co', 'password': 'AdminHaleun2026!'},
+            format='json',
+        )
+        self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {admin_login.data['access']}")
+        admin_onboard = self.client.post('/api/onboarding/start-lowest/', {}, format='json')
+        self.assertEqual(admin_onboard.status_code, status.HTTP_403_FORBIDDEN)
+
