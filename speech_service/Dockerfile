@@ -10,9 +10,15 @@ RUN apt-get update && apt-get install -y \
     python3-pip \
     python3-venv \
     ca-certificates \
+    espeak-ng \
+    libsndfile1 \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
+
+RUN python3 -m pip install --no-cache-dir \
+    torch==2.6.0 \
+    --index-url https://download.pytorch.org/whl/cpu
 
 COPY requirements.txt .
 

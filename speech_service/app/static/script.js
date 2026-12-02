@@ -6,6 +6,7 @@ let mediaStream;
 let audioChunks = [];
 let recordedBlob;
 let recordingUrl;
+let generatedAudioUrl;
 
 const voices = {
     en: [
@@ -122,16 +123,116 @@ function updateVoices() {
     });
 }
 
+async function synthesizeSpeech() {
+
+    const apiKey = $("api-key").value.trim();
+    const text = $("tts-text").value.trim();
+
+    if (!apiKey) {
+        $("tts-status").textContent = "Enter your API key.";
+        return;
+    }
+
+    if (!text) {
+        $("tts-status").textContent = "Enter some text.";
+        return;
+    }
+
+    const payload = {
+        text: text,
+        language: $("tts-language").value,
+        voice: $("tts-voice").value,
+        speed: Number($("tts-speed").value)
+    };
+
+    $("synthesize-button").disabled = true;
+    $("tts-status").className = "status";
+    $("tts-status").textContent = "Generating speech...";
+
+    const start = performance.now();
+
+    try {
+
+        const response = await fetch("/v1/syntheses", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "X-API-Key": apiKey
+            },
+            body: JSON.stringify(payload)
+        });
+
+        if (!response.ok) {
+
+            const error = await response.json().catch(() => ({}));
+
+            throw new Error(
+                typeof error.detail === "string"
+                    ? error.detail
+                    : `HTTP ${response.status}`
+            );
+        }
+
+        const inferenceTime = response.headers.get(
+            "X-Inference-Time"
+        );
+
+        const audioDuration = response.headers.get(
+            "X-Audio-Duration"
+        );
+
+        const blob = await response.blob();
+
+        const totalTime = (
+            (performance.now() - start) / 1000
+        ).toFixed(3);
+
+        const audioPlayer = $("generated-audio");
+
+        audioPlayer.pause();
+
+        if (generatedAudioUrl) {
+            URL.revokeObjectURL(generatedAudioUrl);
+        }
+
+        generatedAudioUrl = URL.createObjectURL(blob);
+
+        audioPlayer.src = generatedAudioUrl;
+        audioPlayer.hidden = false;
+
+        $("tts-status").textContent =
+            `Audio: ${audioDuration}s | ` +
+            `Inference: ${inferenceTime}s | ` +
+            `Total: ${totalTime}s`;
+
+        $("tts-status").className = "status success";
+
+        audioPlayer.play().catch(() => {
+            // Manual playback remains available
+            // if the browser blocks autoplay.
+        });
+
+    } catch (error) {
+
+        $("tts-status").textContent = error.message;
+        $("tts-status").className = "status error";
+
+    } finally {
+
+        $("synthesize-button").disabled = false;
+    }
+}
+
 // Event listeners
 
 $("record-button").addEventListener("click", startRecording);
 $("stop-button").addEventListener("click", stopRecording);
 $("tts-language").addEventListener("change", updateVoices);
 
-$("synthesize-button").addEventListener("click", () => {
-    $("tts-status").textContent =
-        "TTS engine not connected yet.";
-});
+$("synthesize-button").addEventListener(
+    "click",
+    synthesizeSpeech
+);
 
 // Initialization
 

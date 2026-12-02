@@ -19,6 +19,9 @@ from fastapi.responses import FileResponse
 
 from app.auth import verify_api_key
 from app.stt import SpeechToText
+from pydantic import BaseModel, Field
+from fastapi.responses import Response
+from app.tts import TextToSpeech
 
 
 logger = logging.getLogger("uvicorn.error")
@@ -34,12 +37,14 @@ async def lifespan(app: FastAPI):
     logger.info("Initializing Speech Service...")
 
     app.state.stt = SpeechToText()
+    app.state.tts = TextToSpeech()
 
     logger.info("Speech Service ready")
 
     yield
 
     del app.state.stt
+    del app.state.tts
 
 
 app = FastAPI(
@@ -110,3 +115,82 @@ def transcribe(
 
     finally:
         audio.file.close()
+
+
+class SynthesisRequest(BaseModel):
+
+    text: str = Field(
+        min_length=1,
+        max_length=1000
+    )
+
+    language: Literal["en", "es"] = "en"
+
+    voice: str = "af_heart"
+
+    speed: float = Field(
+        default=1.0,
+        ge=0.5,
+        le=2.0
+    )
+
+@app.post(
+    "/v1/syntheses",
+    response_class=Response,
+    responses={
+        200: {
+            "content": {
+                "audio/wav": {
+                    "schema": {
+                        "type": "string",
+                        "format": "binary"
+                    }
+                }
+            }
+        }
+    }
+)
+def synthesize(
+    request: Request,
+    payload: SynthesisRequest,
+    _=Depends(verify_api_key)
+):
+
+    try:
+
+        result = request.app.state.tts.synthesize(
+            text=payload.text,
+            language=payload.language,
+            voice=payload.voice,
+            speed=payload.speed
+        )
+
+        return Response(
+            content=result["audio"],
+            media_type="audio/wav",
+            headers={
+                "X-Inference-Time": str(
+                    result["inference_time"]
+                ),
+                "X-Audio-Duration": str(
+                    result["audio_duration"]
+                ),
+                "Cache-Control": "no-store"
+            }
+        )
+
+    except ValueError as error:
+
+        raise HTTPException(
+            status_code=400,
+            detail=str(error)
+        )
+
+    except Exception:
+
+        logger.exception("Speech synthesis failed")
+
+        raise HTTPException(
+            status_code=500,
+            detail="Speech synthesis failed"
+        )
