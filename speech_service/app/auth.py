@@ -1,0 +1,26 @@
+import os
+import secrets
+
+from fastapi import HTTPException, Security
+from fastapi.security import APIKeyHeader
+
+
+API_KEY = os.environ["SPEECH_API_KEY"]
+
+api_key_header = APIKeyHeader(
+    name="X-API-Key",
+    auto_error=False
+)
+
+
+def verify_api_key(
+    api_key: str | None = Security(api_key_header)
+):
+    if not api_key or not secrets.compare_digest(
+        api_key.encode(),
+        API_KEY.encode()
+    ):
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid or missing API key"
+        )

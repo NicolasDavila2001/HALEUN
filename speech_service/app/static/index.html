@@ -1,0 +1,103 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Haleun Speech Playground</title>
+    <link rel="stylesheet" href="/static/styles.css">
+    <script src="/static/script.js" defer></script>
+</head>
+
+<body>
+    <main class="container">
+        <header>
+            <span class="eyebrow">HALEUN / DEVELOPER TOOLS</span>
+            <h1>Speech Playground</h1>
+            <p>Test speech recognition and speech synthesis.</p>
+            <span id="service-status">Checking service...</span>
+        </header>
+
+        <section class="panel">
+            <h2>Authentication</h2>
+
+            <label for="api-key">API Key</label>
+            <input
+                type="password"
+                id="api-key"
+                placeholder="Enter your API key"
+                autocomplete="off"
+            >
+        </section>
+
+        <section class="panel">
+            <h2>Speech-to-Text</h2>
+            <p>Record your voice and generate a transcription.</p>
+
+            <label for="stt-language">Language</label>
+            <select id="stt-language">
+                <option value="auto">Auto-detect</option>
+                <option value="en">English</option>
+                <option value="es">Spanish</option>
+            </select>
+
+            <div class="actions">
+                <button id="record-button">Start recording</button>
+                <button id="stop-button" disabled>Stop recording</button>
+            </div>
+
+            <p id="stt-status" class="status">Ready to record</p>
+
+            <audio id="recorded-audio" controls hidden></audio>
+
+            <label for="transcription">Transcription</label>
+            <textarea
+                id="transcription"
+                rows="5"
+                placeholder="Your transcription will appear here..."
+                readonly
+            ></textarea>
+        </section>
+
+        <section class="panel">
+            <h2>Text-to-Speech</h2>
+            <p>Enter text and listen to the generated speech.</p>
+
+            <label for="tts-text">Text</label>
+            <textarea
+                id="tts-text"
+                rows="5"
+                maxlength="1000"
+                placeholder="Write something..."
+            ></textarea>
+
+            <label for="tts-language">Language</label>
+            <select id="tts-language">
+                <option value="en">English</option>
+                <option value="es">Spanish</option>
+            </select>
+
+            <label for="tts-voice">Voice</label>
+            <select id="tts-voice"></select>
+
+            <label for="tts-speed">Speaking speed</label>
+            <input
+                id="tts-speed"
+                type="number"
+                min="0.5"
+                max="2"
+                step="0.1"
+                value="1"
+            >
+
+            <button id="synthesize-button">Generate speech</button>
+
+            <p id="tts-status" class="status">Ready</p>
+
+            <audio id="generated-audio" controls hidden></audio>
+        </section>
+
+        <footer>Haleun Speech Service · Experimental playground</footer>
+    </main>
+</body>
+</html>
