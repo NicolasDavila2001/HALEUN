@@ -1,7 +1,15 @@
 import { useNavigate } from 'react-router-dom';
+import { useConversation } from '../hooks/useConversation';
 
 export default function NombreComponente() {
   const navigate = useNavigate();
+  const {
+    status,
+    learnerText,
+    tutorText,
+    error,
+    toggleRecording,
+  } = useConversation();
 
   return (
     <>
@@ -38,10 +46,7 @@ export default function NombreComponente() {
                 <footer className="w-full px-5 pb-7 flex flex-col items-center relative z-20 space-y-3">
                 {/* Transcribed Text Box with Audio Wave Indicator */}
                 <div className="w-full bg-white/95 backdrop-blur-md rounded-2xl p-4 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.06)] border border-neutral-200/80 flex flex-col items-center text-center">
-                    <p className="text-[13px] leading-relaxed text-neutral-700 font-medium tracking-normal select-none">
-                    «Hola, actualmente estudio Ingeniería en la UNAL y me gustaría
-                    practicar mi pronunciación para el examen de clasificación...»
-                    </p>
+                    {tutorText || 'Press the microphone to start speaking.'}
                     {/* Subtle audio waves indicator below transcript */}
                     <div
                     aria-hidden="true"
@@ -63,7 +68,7 @@ export default function NombreComponente() {
                     <button
                     aria-label="Grabar voz"
                     className="w-16 h-16 rounded-full bg-[#94b43b] hover:bg-[#85a334] text-white flex items-center justify-center shadow-lg transition-transform active:scale-95 focus:outline-none mic-pulse"
-                    type="button"
+                    type="button" onClick={toggleRecording} disabled={ status === 'processing' || status === 'speaking' }
                     >
                     {/* Microphone Icon */}
                     <svg className="w-7 h-7 fill-current" viewBox="0 0 24 24">
@@ -74,6 +79,21 @@ export default function NombreComponente() {
                 </div>
                 {/* Phone Home Indicator Bar */}
                 <div className="w-32 h-1 bg-neutral-300 rounded-full mt-2" />
+                <div className="text-sm text-center">
+
+                    <p>Status: {status}</p>
+
+                    {learnerText && (
+                        <p>You: {learnerText}</p>
+                    )}
+
+                    {error && (
+                        <p className="text-red-600">
+                        {error}
+                        </p>
+                    )}
+
+                    </div>
                 </footer>
                 {/* END: SpeechInteractionArea */}
             </div>

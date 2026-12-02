@@ -158,7 +158,7 @@ SIMPLE_JWT = {
 
 CORS_ALLOWED_ORIGINS = _env_list(
     'CORS_ALLOWED_ORIGINS',
-    ['http://localhost:5173', 'http://127.0.0.1:5173'],
+    ['http://localhost:5173', 'http://127.0.0.1:5173', "http://localhost:5174",],
 )
 CORS_ALLOW_CREDENTIALS = True
 
@@ -177,3 +177,16 @@ USE_TZ = True
 
 STATIC_URL = 'static/'
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+# Speech Service configuration
+
+SPEECH_SERVICE_URL = os.getenv("SPEECH_SERVICE_URL", "")
+SPEECH_API_KEY = os.getenv("SPEECH_API_KEY", "")
+SPEECH_SERVICE_TIMEOUT = int(os.getenv("SPEECH_SERVICE_TIMEOUT", "60"))
+
+# LLM Service configuration
+
+LLM_BASE_URL = os.getenv("LLM_BASE_URL", "")
+LLM_MODEL = os.getenv("LLM_MODEL", "")
+LLM_API_KEY = os.getenv("LLM_API_KEY", "")
+LLM_TIMEOUT = int(os.getenv("LLM_TIMEOUT", "60"))

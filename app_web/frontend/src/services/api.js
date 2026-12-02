@@ -99,7 +99,8 @@ async function refreshAccessToken() {
 }
 
 export async function apiRequest(path, { method = 'GET', body, auth = true, retry = true } = {}) {
-  const headers = { 'Content-Type': 'application/json' };
+  const isFormData = body instanceof FormData;
+  const headers = isFormData ? {} : { 'Content-Type': 'application/json' };
   if (auth) {
     const { access } = getStoredTokens();
     if (access) {
@@ -110,7 +111,7 @@ export async function apiRequest(path, { method = 'GET', body, auth = true, retr
   const response = await fetch(`${API_BASE_URL}${path}`, {
     method,
     headers,
-    body: body !== undefined ? JSON.stringify(body) : undefined,
+    body: isFormData ? body : body !== undefined ? JSON.stringify(body) : undefined,
   });
 
   if (response.status === 401 && auth && retry) {
@@ -172,5 +173,28 @@ export function startLowestLevelApi(language_code = 'en') {
   return apiRequest('/onboarding/start-lowest/', {
     method: 'POST',
     body: { language_code },
+  });
+}
+
+export function conversationTurnApi(
+  audio,
+  history = [],
+  language = 'en'
+) {
+  const formData = new FormData();
+
+  const extension = audio.type.includes('mp4')
+    ? 'mp4'
+    : audio.type.includes('ogg')
+      ? 'ogg'
+      : 'webm';
+
+  formData.append('audio', audio, `learner.${extension}`);
+  formData.append('history', JSON.stringify(history));
+  formData.append('language', language);
+
+  return apiRequest('/conversation/turn/', {
+    method: 'POST',
+    body: formData,
   });
 }

@@ -6,6 +6,7 @@ from .views import (
     MeView,
     RegisterView,
     StartLowestLevelView,
+    ConversationTurnView,
 )
 
 urlpatterns = [
@@ -14,4 +15,5 @@ urlpatterns = [
     path('auth/logout/', LogoutView.as_view(), name='auth-logout'),
     path('auth/me/', MeView.as_view(), name='auth-me'),
     path('onboarding/start-lowest/', StartLowestLevelView.as_view(), name='onboarding-start-lowest'),
+    path('conversation/turn/', ConversationTurnView.as_view(), name='conversation-turn'),
 ]

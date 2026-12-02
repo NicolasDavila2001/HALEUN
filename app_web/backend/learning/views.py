@@ -16,6 +16,14 @@ from .serializers import (
     UserProfileSerializer,
 )
 
+import base64
+import requests
+import logging
+
+from rest_framework.parsers import MultiPartParser
+
+from .serializers import ConversationTurnSerializer
+from .services.conversation import ConversationService
 
 class HealthCheckView(APIView):
     """Public health check endpoint for Docker and service monitoring."""
@@ -119,3 +127,72 @@ class StartLowestLevelView(APIView):
         learner.save(update_fields=['level'])
 
         return Response(UserProfileSerializer(request.user).data, status=status.HTTP_200_OK)
+
+logger = logging.getLogger(__name__)
+
+
+class ConversationTurnView(APIView):
+
+    permission_classes = [IsLearner]
+    parser_classes = [MultiPartParser]
+
+    def post(self, request):
+
+        serializer = ConversationTurnSerializer(
+            data=request.data
+        )
+
+        serializer.is_valid(raise_exception=True)
+
+        data = serializer.validated_data
+
+        instruction = (
+            "You are an English conversation tutor. "
+            "Keep your answers natural and concise. "
+            "Respond in one or two short sentences. "
+            "Use plain text without markdown. "
+            "Keep responses under 500 characters."
+        )
+
+        service = ConversationService()
+
+        try:
+            result = service.process_turn(
+                audio=data["audio"],
+                system_instruction=instruction,
+                history=data["history"],
+                language=data["language"]
+            )
+
+        except ValueError as error:
+            return Response(
+                {"detail": str(error)},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        except requests.exceptions.Timeout:
+            return Response(
+                {"detail": "Inference service timed out"},
+                status=status.HTTP_504_GATEWAY_TIMEOUT
+            )
+
+        except (requests.exceptions.RequestException, RuntimeError):
+            logger.exception("Conversation processing failed")
+
+            return Response(
+                {"detail": "Inference service unavailable"},
+                status=status.HTTP_502_BAD_GATEWAY
+            )
+
+        return Response(
+            {
+                "learner_text": result["learner_text"],
+                "tutor_text": result["tutor_text"],
+                "tutor_audio": base64.b64encode(
+                    result["tutor_audio"]
+                ).decode("ascii"),
+                "audio_content_type": "audio/wav"
+            },
+            status=status.HTTP_200_OK,
+            headers={"Cache-Control": "no-store"}
+        )

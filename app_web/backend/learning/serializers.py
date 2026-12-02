@@ -256,3 +256,51 @@ class StartLowestLevelSerializer(serializers.Serializer):
 
     def validate_language_code(self, value: str) -> str:
         return value.strip().lower() or 'en'
+
+class ConversationTurnSerializer(serializers.Serializer):
+
+    audio = serializers.FileField(
+        allow_empty_file=False
+    )
+
+    history = serializers.JSONField(
+        required=False,
+        default=list
+    )
+
+    language = serializers.ChoiceField(
+        choices=["en", "es"],
+        default="en"
+    )
+
+    def validate_audio(self, audio):
+        max_size = 10 * 1024 * 1024
+
+        if audio.size > max_size:
+            raise serializers.ValidationError(
+                "Audio exceeds 10 MiB limit"
+            )
+
+        return audio
+
+    def validate_history(self, history):
+        if not isinstance(history, list):
+            raise serializers.ValidationError(
+                "History must be a list"
+            )
+
+        for message in history:
+            if (
+                not isinstance(message, dict)
+                or message.get("role") not in (
+                    "user", "assistant"
+                )
+                or not isinstance(
+                    message.get("content"), str
+                )
+            ):
+                raise serializers.ValidationError(
+                    "Invalid history message"
+                )
+
+        return history
