@@ -168,7 +168,17 @@ CORS_ALLOW_CREDENTIALS = True
 
 # AI Provider & Token Quota (ADR-04 Hybrid + ADR-06 Google Gemini)
 GEMINI_API_KEY = os.environ.get('GEMINI_API_KEY', '')
-GEMINI_DEFAULT_MODEL = os.environ.get('GEMINI_DEFAULT_MODEL', 'gemini-2.5-flash')
+GEMINI_DEFAULT_MODEL = os.environ.get('GEMINI_DEFAULT_MODEL', 'gemini-3.5-flash-lite')
+GEMINI_LLM_MODEL = os.environ.get('GEMINI_LLM_MODEL', GEMINI_DEFAULT_MODEL)
+GEMINI_STT_MODEL = os.environ.get('GEMINI_STT_MODEL', 'gemini-3.5-transcribe')
+GEMINI_TTS_MODEL = os.environ.get('GEMINI_TTS_MODEL', 'gemini-3.8-flash-tts')
+GEMINI_TTS_VOICE = os.environ.get('GEMINI_TTS_VOICE', 'Kore')
+LLM_PROVIDER = os.environ.get(
+    'LLM_PROVIDER', 'gemini' if GEMINI_API_KEY else 'external'
+)
+SPEECH_PROVIDER = os.environ.get(
+    'SPEECH_PROVIDER', 'gemini' if GEMINI_API_KEY else 'external'
+)
 DEFAULT_INITIAL_TOKENS = int(os.environ.get('DEFAULT_INITIAL_TOKENS', '50000'))
 API_KEY_ENCRYPTION_KEY = os.environ.get('API_KEY_ENCRYPTION_KEY', '')
 

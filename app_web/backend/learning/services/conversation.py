@@ -1,5 +1,4 @@
-from .speech import SpeechClient
-from .llm import LLMClient
+from .clients import get_llm_client, get_speech_client
 
 
 class ConversationService:
@@ -12,13 +11,13 @@ class ConversationService:
         self.speech = (
             speech_client
             if speech_client is not None
-            else SpeechClient()
+            else get_speech_client()
         )
 
         self.llm = (
             llm_client
             if llm_client is not None
-            else LLMClient()
+            else get_llm_client()
         )
 
     def process_turn(
