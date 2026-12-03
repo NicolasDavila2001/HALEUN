@@ -1,103 +1,67 @@
 import { useNavigate } from 'react-router-dom';
 import { useConversation } from '../hooks/useConversation';
+import NachoHabla from '../assets/Nacho_Habla.png';
 
-export default function NombreComponente() {
+export default function Conversacion() {
   const navigate = useNavigate();
-  const {
-    status,
-    learnerText,
-    tutorText,
-    error,
-    toggleRecording,
-  } = useConversation();
+  const { status, learnerText, tutorText, error, toggleRecording } = useConversation();
 
   return (
-    <>
-            <div className="min-h-screen w-full bg-background flex flex-col justify-center items-center px-6 py-8 relative overflow-hidden">
-                {/* BEGIN: ScreenTopArea */}
-                <header className="w-full pt-3 px-6 relative z-20 flex flex-col items-center">
-                </header>
-                {/* END: ScreenTopArea */}
-                {/* BEGIN: MascotSection */}
-                {/* Prominent Mascot Image in the Center */}
-                <div
-                className="flex-1 flex items-center justify-center px-2 py-0 relative overflow-visible z-10"
-                data-purpose="mascot-display"
-                >
-                <img
-                    alt="Mascota Búho UNAL"
-                    className="w-full object-contain mx-auto block mix-blend-multiply drop-shadow-sm select-none pointer-events-none"
-                    src="https://lh3.googleusercontent.com/aida-public/AB6AXuAvZioJ-AuK76aq7uVm3pszWeRIrUlZLNlrVt3bjQj1iPgceCJ3yo0JQwmRIPZtLHPH-AXJQcpkGH2uQ_U-I_1h7XvSs9EHv7c63yLZ-lJGi1d4IMiem6jhpwAQ0btmI6Y8CO0GirOja3uiJTvpP3QcMxmoo7xAKWccHPEbfvImIQ6vm4fZXUdv0PhmRT5U8I3FXBVuNpIM807biNfBOCoIl-ZbFUN2x4VGYFk0KRrSAoKOi0ySZbUOm890LnnRE8EmwQ"
-                    style={{
-                    width: "100%",
-                    maxWidth: 380,
-                    height: 440,
-                    maxHeight: 480,
-                    objectFit: "contain",
-                    margin: "-20px auto -30px",
-                    display: "block",
-                    mixBlendMode: "multiply",
-                    transform: "scale(1.15)"
-                    }}
-                />
-                </div>
-                {/* END: MascotSection */}
-                {/* BEGIN: SpeechInteractionArea */}
-                <footer className="w-full px-5 pb-7 flex flex-col items-center relative z-20 space-y-3">
-                {/* Transcribed Text Box with Audio Wave Indicator */}
-                <div className="w-full bg-white/95 backdrop-blur-md rounded-2xl p-4 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.06)] border border-neutral-200/80 flex flex-col items-center text-center">
-                    {tutorText || 'Press the microphone to start speaking.'}
-                    {/* Subtle audio waves indicator below transcript */}
-                    <div
-                    aria-hidden="true"
-                    className="flex items-center justify-center space-x-1 mt-3"
-                    >
-                    <span className="w-0.5 h-2 bg-[#94b43b] rounded-full opacity-60" />
-                    <span className="w-0.5 h-3.5 bg-[#94b43b] rounded-full opacity-80" />
-                    <span className="w-0.5 h-5 bg-[#94b43b] rounded-full" />
-                    <span className="w-0.5 h-2.5 bg-[#94b43b] rounded-full opacity-70" />
-                    <span className="w-0.5 h-4 bg-[#94b43b] rounded-full" />
-                    <span className="w-0.5 h-6 bg-[#94b43b] rounded-full" />
-                    <span className="w-0.5 h-3 bg-[#94b43b] rounded-full opacity-75" />
-                    <span className="w-0.5 h-5 bg-[#94b43b] rounded-full" />
-                    <span className="w-0.5 h-2 bg-[#94b43b] rounded-full opacity-60" />
-                    </div>
-                </div>
-                {/* Circular Microphone Action Button */}
-                <div className="flex justify-center items-center pt-1">
-                    <button
-                    aria-label="Grabar voz"
-                    className="w-16 h-16 rounded-full bg-[#94b43b] hover:bg-[#85a334] text-white flex items-center justify-center shadow-lg transition-transform active:scale-95 focus:outline-none mic-pulse"
-                    type="button" onClick={toggleRecording} disabled={ status === 'processing' || status === 'speaking' }
-                    >
-                    {/* Microphone Icon */}
-                    <svg className="w-7 h-7 fill-current" viewBox="0 0 24 24">
-                        <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z" />
-                        <path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z" />
-                    </svg>
-                    </button>
-                </div>
-                {/* Phone Home Indicator Bar */}
-                <div className="w-32 h-1 bg-neutral-300 rounded-full mt-2" />
-                <div className="text-sm text-center">
+    <main className="flex min-h-0 flex-1 flex-col bg-background px-3 py-3 sm:px-6 sm:py-4">
+      <nav className="mb-2 flex w-full shrink-0 items-center justify-between" aria-label="Navegación de conversación">
+        <button type="button" onClick={() => navigate('/modelos', { state: { returnTo: '/conversacion' } })} className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-primary px-4 text-sm font-bold text-white shadow-sm transition hover:bg-primary-container">
 
-                    <p>Status: {status}</p>
+          <span className="material-symbols-outlined text-[18px]">arrow_back</span>
+          Volver a modelos
 
-                    {learnerText && (
-                        <p>You: {learnerText}</p>
-                    )}
+        </button>
+        <button type="button" onClick={() => navigate('/inicio')} className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 text-sm font-bold text-primary shadow-sm transition hover:bg-slate-50" >
+          <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
+            Inicio
+        </button>
+      </nav>
 
-                    {error && (
-                        <p className="text-red-600">
-                        {error}
-                        </p>
-                    )}
+      <section className="mx-auto grid min-h-0 w-full max-w-6xl flex-1 grid-cols-1 items-center gap-3 md:grid-cols-2 md:gap-6">
+        <div className="flex min-h-[180px] items-center justify-center md:min-h-0">
+          <img
+            alt="Mascota búho de HALEUN"
+            className="h-[min(45vh,420px)] w-full max-w-[380px] object-contain drop-shadow-sm md:h-[min(68vh,560px)] md:max-w-[480px]"
+            src={NachoHabla}
+          />
+        </div>
 
-                    </div>
-                </footer>
-                {/* END: SpeechInteractionArea */}
+        <section className="flex min-w-0 flex-col items-center justify-center gap-3" aria-label="Práctica de conversación">
+          <div className="flex min-h-20 w-full items-center justify-center rounded-2xl border border-neutral-200/80 bg-white/95 p-4 text-center text-sm text-slate-700 shadow-sm">
+            {tutorText || 'Press the microphone to start speaking.'}
+            <div aria-hidden="true" className="ml-3 flex shrink-0 items-center gap-1">
+              <span className="h-2 w-0.5 rounded-full bg-[#94b43b]/60" />
+              <span className="h-3.5 w-0.5 rounded-full bg-[#94b43b]/80" />
+              <span className="h-5 w-0.5 rounded-full bg-[#94b43b]" />
+              <span className="h-2.5 w-0.5 rounded-full bg-[#94b43b]/70" />
+              <span className="h-4 w-0.5 rounded-full bg-[#94b43b]" />
             </div>
+          </div>
 
-    </>
+          <button
+            aria-label="Grabar voz"
+            className="flex h-14 w-14 items-center justify-center rounded-full bg-[#94b43b] text-white shadow-lg transition-transform hover:bg-[#85a334] active:scale-95 disabled:opacity-60"
+            type="button"
+            onClick={toggleRecording}
+            disabled={status === 'processing' || status === 'speaking'}
+          >
+            <svg className="h-6 w-6 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z" />
+              <path d="M17 11a5 5 0 01-10 0H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z" />
+            </svg>
+          </button>
+
+          <div className="text-center text-xs text-slate-600">
+            <p>Status: {status}</p>
+            {learnerText && <p className="mt-1">You: {learnerText}</p>}
+            {error && <p className="mt-1 text-red-600">{error}</p>}
+          </div>
+        </section>
+      </section>
+    </main>
   );
 }

@@ -1,84 +1,26 @@
 import { useNavigate } from 'react-router-dom';
-
+import NachoLecc from '../assets/Nacho_Lecc.png';
 export default function NombreComponente() {
   const navigate = useNavigate();
 
   return (
     <>
-            <div className="min-h-screen w-full bg-background flex flex-col justify-center items-center px-6 py-8 relative overflow-hidden">
+            <div className="relative flex min-h-0 flex-1 w-full flex-col bg-background">
                 {/* ================= HALEUN UI HEADER (Idéntico a Menú Principal) ================= */}
-                <header className="w-full bg-white border-b border-slate-200/80 px-4 sm:px-6 py-2.5 flex items-center justify-between shadow-sm z-20">
-                {/* Left: Official Logos (UNAL + HALEUN) */}
-                <div className="flex items-center gap-3">
-                    {/* UNAL Shield Logo */}
-                    <div className="h-11 w-11 flex-shrink-0 flex items-center justify-center p-0.5 rounded-lg bg-slate-50 border border-slate-200/70 hover:scale-105 transition-transform">
-                    <img
-                        alt="Escudo Universidad Nacional de Colombia"
-                        className="h-full w-full object-contain"
-                        src="https://lh3.googleusercontent.com/aida-public/AB6AXuACRyWQ4z2XWARS_4uLJ_FE4VJercoN6LWIbPfJWmmGfirxH6B3edJzwkl-79vgmxJdRisZ7q_G6w3dxRbed5_C-AzQmdNrtXKH9zx9YmnFZ0aX777rvedGMJmoABwPSvGpB7FJffaJOsk_A9JrziBF6u60UkD0hEpc4LBbfaq0ZzwRkRBwCG0nTYLLNguaIq2yLPtd3NlyTF0OiU9Sc6KfEm2dt1S3bEF9aJRC1YTDa1YvRvEgmfrflplBgH8ZiOaGKw"
-                    />
-                    </div>
-                    <div className="h-7 w-[1px] bg-slate-200" />
-                    {/* HALEUN Official Logo Badge */}
-                    <div className="flex items-center gap-2">
-                    <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#0d3b66] to-[#176c3f] flex items-center justify-center text-white shadow-xs">
-                        <span className="material-symbols-outlined text-[20px]">
-                        translate
-                        </span>
-                    </div>
-                    <div className="flex flex-col">
-                        <div className="flex items-center gap-1.5">
-                        <span className="font-display font-bold text-lg text-[#0d3b66] tracking-tight leading-none">
-                            HALEUN
-                        </span>
-                        <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#94b43b] text-white tracking-wider uppercase leading-none">
-                            UNAL
-                        </span>
-                        </div>
-                        <span className="text-[11px] font-medium text-slate-500 leading-tight">
-                        Aprendizaje de Lenguas Extranjeras
-                        </span>
-                    </div>
-                    </div>
-                </div>
-                {/* Center: User Level Indicator Badge (Institutional Green #94b43b) */}
-                <div className="hidden sm:flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#f0f7ea] border border-[#94b43b]/40 shadow-xs">
-                    <span className="material-symbols-outlined text-[#7b982d] text-[18px]">
-                    verified
-                    </span>
-                    <div className="flex items-center gap-1.5 text-xs text-slate-700">
-                    <span className="font-semibold text-slate-600">
-                        Nivel Actual:
-                    </span>
-                    <span className="font-bold text-[#0d3b66] bg-white px-2 py-0.5 rounded-full shadow-2xs border border-[#94b43b]/30">
-                        B1 Intermedio
-                    </span>
-                    </div>
-                </div>
-                {/* Right: User Information & Logout */}
-                <div className="flex items-center gap-3">
-                    <div className="flex flex-col items-end text-right">
-                    <span className="font-bold text-xs md:text-sm text-[#0d3b66] leading-tight">
-                        Laura C. Méndez
-                    </span>
-                    <span className="text-[11px] text-slate-500 leading-tight">
-                        Facultad de Ciencias Humanas
-                    </span>
-                    <button
-                        className="mt-0.5 inline-flex items-center gap-1 text-[11px] font-semibold text-[#73182C] hover:text-[#551020] hover:underline transition-colors cursor-pointer group"
-                        type="button"
-                    >
-                        <span className="material-symbols-outlined text-[13px] group-hover:-translate-x-0.5 transition-transform">
-                        logout
-                        </span>
-                        <span className="">Cerrar sesión</span>
+
+                <div className="flex w-full shrink-0 items-center justify-between px-4 py-2 sm:px-8">
+                    <button type="button" onClick={() => navigate('/modelos', { state: { returnTo: '/conversacion' } })} className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-primary px-4 text-sm font-bold text-white shadow-sm transition hover:bg-primary-container">
+
+                    <span className="material-symbols-outlined text-[18px]">arrow_back</span>
+                    Volver a modelos
+
                     </button>
-                    </div>
-                    <div className="w-9 h-9 rounded-full bg-[#0d3b66] text-white flex items-center justify-center font-bold text-xs ring-2 ring-[#94b43b]/40 shadow-xs">
-                    LM
-                    </div>
+                    <button type="button" onClick={() => navigate('/inicio')} className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 text-sm font-bold text-primary shadow-sm transition hover:bg-slate-50" >
+                    <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
+                        Inicio
+                    </button>
                 </div>
-                </header>
+
                 {/* Subheader / Utility Filter Bar */}
                 <div className="w-full bg-white/60 border-b border-slate-200/70 px-4 sm:px-8 py-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3">
                 <div>
@@ -91,7 +33,7 @@ export default function NombreComponente() {
                 </div>
                 {/* Interactive Skill Category Pills */}
                 <div
-                    className="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl w-fit border border-slate-200/80"
+                    className="flex max-w-full flex-wrap items-center gap-1 bg-slate-100 p-1 rounded-xl w-fit border border-slate-200/80"
                     id="categoryFilter"
                 >
                     <button
@@ -147,7 +89,7 @@ export default function NombreComponente() {
                 </div>
                 </div>
                 {/* Lessons Gallery Grid (Simplified Cards) */}
-                <div className="w-full flex-1 px-4 sm:px-8 py-5 overflow-y-auto">
+                <div className="w-full min-h-0 flex-1 px-4 sm:px-8 py-5 overflow-y-auto">
                 <div
                     className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"
                     id="lessonsGrid"
@@ -377,32 +319,15 @@ export default function NombreComponente() {
                 </div>
                 </div>
                 {/* ================= INSTITUTIONAL FOOTER (Idéntico a SCREEN_13) ================= */}
-                <footer className="w-full bg-white border-t border-slate-200/90 px-4 sm:px-6 py-2.5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 z-20">
-                <div className="flex items-center gap-2">
-                    <span className="inline-block w-2 h-2 rounded-full bg-[#94b43b]" />
-                    <span className="font-medium text-slate-700">
-                    Universidad Nacional de Colombia
-                    </span>
-                    <span className="hidden md:inline text-slate-300">·</span>
-                    <span className="hidden md:inline text-slate-500">
-                    Guía Estudiante / Portal de Aprendizaje de Lenguas Extranjeras
-                    (HALEUN)
-                    </span>
+
+                <div className="pointer-events-none relative z-10 flex h-72 w-full shrink-0 justify-center sm:h-80">
+                    <img
+                    src={NachoLecc}
+                    alt="Nacho saludando debajo de las lecciones"
+                    className="h-full w-auto max-w-full object-contain object-bottom drop-shadow-sm"
+                    />
                 </div>
-                <div className="flex items-center gap-4 text-[11px] font-semibold text-slate-600">
-                    <a className="hover:text-[#94b43b] transition-colors" href="#">
-                    Guía del Estudiante
-                    </a>
-                    <span className="text-slate-300">|</span>
-                    <a className="hover:text-[#94b43b] transition-colors" href="#">
-                    Mesa de Ayuda
-                    </a>
-                    <span className="text-slate-300">|</span>
-                    <a className="hover:text-[#94b43b] transition-colors" href="#">
-                    Términos y Privacidad
-                    </a>
-                </div>
-                </footer>
+
             </div>
 
 

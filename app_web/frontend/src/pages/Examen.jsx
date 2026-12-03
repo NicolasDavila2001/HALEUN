@@ -1,174 +1,91 @@
 import { useNavigate } from 'react-router-dom';
+import NachoTest from '../assets/Nacho_test.png';
 
-export default function NombreComponente() {
+const skills = [
+  { name: 'Grammar', score: 82, color: 'bg-unal-blue' },
+  { name: 'Vocab', score: 88, color: 'bg-unal-blue' },
+  { name: 'Speaking', score: 85, color: 'bg-blue-600' },
+  { name: 'Listening', score: 80, color: 'bg-unal-blue' },
+];
+
+export default function Examen() {
   const navigate = useNavigate();
 
   return (
-    <>
-        <div  className="min-h-screen w-full bg-background flex flex-col justify-center items-center px-6 py-8 relative overflow-hidden">
-                            <div className="text-center mt-3">
-                    <h2 className="text-xl font-black text-slate-900 tracking-tight">
-                    EXAM RESULTS
-                    </h2>
-                    <p className="text-[11px] text-slate-500 font-medium">
-                    Prueba de Clasificación de Idiomas
-                    </p>
-                </div>
-                {/* BEGIN: Avatar Mascot Section */}
-                <section
-                    className="mt-2 text-center relative flex justify-center items-center"
-                    data-purpose="mascot-display"
-                >
-                    <div className="relative group cursor-pointer">
-                    <div className="absolute -inset-2 bg-gradient-to-t from-blue-100/40 to-transparent rounded-full blur-md" />
-                    <img
-                        alt="Mascota Búho UNAL con hoodie vino tinto"
-                        className="w-44 h-52 object-contain mx-auto drop-shadow-lg relative transition-transform duration-300 hover:scale-105"
-                        src="https://lh3.googleusercontent.com/aida-public/AB6AXuC_1w7AzkXugZ3LrRiQ4LbZuzKcBIXXuUqjvuEM4hLLapSRGYt1oNErgpmNxqIN_s8Ravsi2RYdqilRCCb3Tat2R432L3uu5F3xX-DoBRIO9IiaxCQDAT_JImlTELZH-V9RP3G7TSKeTHWCdhIZa8gYmQD4_HT__pfflwxNUC2r4_qMbRaU4lx33Zrjwi3eMduqJOxKYbsUMK_gT51bo9UfIflOeawZinKiGlcbftmtX4hdYb6a5GI1"
-                    />
-                    </div>
-                </section>
-                {/* END: Avatar Mascot Section */}
-                {/* BEGIN: CEFR Level Badge & Title */}
-                <section
-                    className="text-center -mt-1"
-                    data-purpose="competency-level"
-                >
-                    <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-blue-50 text-blue-800 text-[11px] font-bold tracking-wide uppercase mb-0.5">
-                    <svg
-                        className="w-3 h-3 text-blue-600"
-                        fill="currentColor"
-                        viewBox="0 0 20 20"
-                    >
-                        <path
-                        clipRule="evenodd"
-                        d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
-                        fillRule="evenodd"
-                        />
-                    </svg>
-                    <span className="">Nivel Alcanzado</span>
-                    </div>
-                    <h3 className="text-3xl font-black text-unal-blue tracking-tight leading-none mt-1">
-                    LEVEL B1
-                    </h3>
-                    <span className="text-[11px] font-extrabold text-slate-500 tracking-widest uppercase mt-1 block">
-                    ACHIEVED
-                    </span>
-                </section>
-                {/* END: CEFR Level Badge & Title */}
-                {/* BEGIN: Overall Progress Bar */}
-                <div
-                    className="mt-3 bg-slate-50 p-2.5 rounded-xl border border-slate-100"
-                    data-purpose="overall-progress-bar"
-                >
-                    <div className="flex justify-between items-center mb-1 text-[11px] font-bold text-slate-700">
-                    <span className="text-slate-500 uppercase tracking-wide">
-                        PROGRESO HACIA B2
-                    </span>
-                    <span className="text-unal-blue font-extrabold">85% Global</span>
-                    </div>
-                    <div className="w-full bg-slate-200 rounded-full h-2 overflow-hidden">
-                    <div className="bg-gradient-to-r from-unal-blue to-blue-500 h-2 rounded-full w-[85%] transition-all duration-500" />
-                    </div>
-                </div>
-                {/* END: Overall Progress Bar */}
-                {/* BEGIN: 5 Disciplines Breakdown */}
-                <section
-                    className="mt-3 bg-white p-3 rounded-2xl border border-slate-100 shadow-sm"
-                    data-purpose="skills-breakdown"
-                >
-                    <div className="flex justify-between items-center mb-2 px-1">
-                    <h4 className="text-[11px] font-bold text-slate-800 uppercase tracking-wider">
-                        Desglose de Competencias
-                    </h4>
-                    <span className="text-[10px] font-semibold text-unal-blue bg-blue-50 px-2 py-0.5 rounded-full">
-                        5 Áreas
-                    </span>
-                    </div>
-                    <div className="grid grid-cols-5 gap-1.5 text-center">
-                    <div className="bg-slate-50 p-1.5 rounded-xl border border-slate-100 flex flex-col justify-between items-center">
-                        <span className="text-[9px] font-medium text-slate-500 block truncate w-full">
-                        Grammar
-                        </span>
-                        <span className="text-xs font-black text-slate-800 my-1">
-                        82%
-                        </span>
-                        <div className="w-full bg-slate-200 rounded-full h-1">
-                        <div className="bg-unal-blue h-1 rounded-full w-[82%]" />
-                        </div>
-                    </div>
-                    <div className="bg-slate-50 p-1.5 rounded-xl border border-slate-100 flex flex-col justify-between items-center">
-                        <span className="text-[9px] font-medium text-slate-500 block truncate w-full">
-                        Reading
-                        </span>
-                        <span className="text-xs font-black text-slate-800 my-1">
-                        90%
-                        </span>
-                        <div className="w-full bg-slate-200 rounded-full h-1">
-                        <div className="bg-emerald-600 h-1 rounded-full w-[90%]" />
-                        </div>
-                    </div>
-                    <div className="bg-slate-50 p-1.5 rounded-xl border border-slate-100 flex flex-col justify-between items-center">
-                        <span className="text-[9px] font-medium text-slate-500 block truncate w-full">
-                        Vocab
-                        </span>
-                        <span className="text-xs font-black text-slate-800 my-1">
-                        88%
-                        </span>
-                        <div className="w-full bg-slate-200 rounded-full h-1">
-                        <div className="bg-unal-blue h-1 rounded-full w-[88%]" />
-                        </div>
-                    </div>
-                    <div className="bg-slate-50 p-1.5 rounded-xl border border-slate-100 flex flex-col justify-between items-center">
-                        <span className="text-[9px] font-medium text-slate-500 block truncate w-full">
-                        Speaking
-                        </span>
-                        <span className="text-xs font-black text-slate-800 my-1">
-                        85%
-                        </span>
-                        <div className="w-full bg-slate-200 rounded-full h-1">
-                        <div className="bg-blue-600 h-1 rounded-full w-[85%]" />
-                        </div>
-                    </div>
-                    <div className="bg-slate-50 p-1.5 rounded-xl border border-slate-100 flex flex-col justify-between items-center">
-                        <span className="text-[9px] font-medium text-slate-500 block truncate w-full">
-                        Listening
-                        </span>
-                        <span className="text-xs font-black text-slate-800 my-1">
-                        80%
-                        </span>
-                        <div className="w-full bg-slate-200 rounded-full h-1">
-                        <div className="bg-unal-blue h-1 rounded-full w-[80%]" />
-                        </div>
-                    </div>
-                    </div>
-                </section>
-                {/* END: 5 Disciplines Breakdown */}
-                {/* BEGIN: Primary Action Button */}
-                <div className="mt-4 pt-1" data-purpose="primary-action-container">
-                    <button
-                    className="w-full py-3 px-4 bg-gradient-to-r from-unal-blue via-[#12497d] to-unal-blue hover:from-blue-900 hover:to-blue-800 text-white font-bold text-xs uppercase tracking-wider rounded-xl shadow-md hover:shadow-lg active:scale-[0.98] transition-all flex items-center justify-center gap-2"
-                    type="button"
-                    >
-                    <svg
-                        className="w-4 h-4 text-emerald-400"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2.5"
-                        viewBox="0 0 24 24"
-                    >
-                        <path
-                        d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        />
-                    </svg>
-                    <span className="">Realizar examen</span>
-                    </button>
-                </div>
-
+    <main className="flex min-h-0 flex-1 flex-col overflow-y-auto bg-background px-3 py-3 sm:px-6 sm:py-4">
+      <div className="flex w-full flex-1 flex-col">
+        <div className="mb-3 flex shrink-0 items-center">
+          <button
+            type="button"
+            onClick={() => navigate('/inicio')}
+            className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 text-sm font-bold text-primary shadow-sm transition hover:bg-slate-50"
+          >
+            <span className="material-symbols-outlined text-[18px]">arrow_back</span>
+            Volver al inicio
+          </button>
         </div>
 
-    </>
+        <section className="grid flex-1 grid-cols-1 items-stretch gap-4 lg:min-h-[480px] lg:grid-cols-2 lg:gap-5">
+          <div className="flex min-w-0 flex-col gap-3 rounded-2xl p-1 sm:p-2">
+            <header>
+              <h1 className="text-2xl font-black tracking-tight text-slate-900 sm:text-3xl">EXAM RESULTS</h1>
+              <p className="mt-1 text-sm font-medium text-slate-600">Prueba de Clasificación de Idiomas</p>
+            </header>
+
+            <section className="rounded-2xl border border-slate-100 bg-slate-50 p-3 sm:p-4" data-purpose="overall-progress-bar">
+              <div className="mb-2 flex items-center justify-between gap-3 text-xs font-bold text-slate-700">
+                <span className="uppercase tracking-wide text-slate-500">Progreso hacia B2</span>
+                <span className="shrink-0 text-unal-blue">85% global</span>
+              </div>
+              <div className="h-2 overflow-hidden rounded-full bg-slate-200">
+                <div className="h-full w-[85%] rounded-full bg-gradient-to-r from-unal-blue to-blue-500 transition-all duration-500" />
+              </div>
+            </section>
+
+            <section className="flex-1 rounded-2xl border border-slate-100 bg-white p-3 shadow-sm sm:p-4" data-purpose="skills-breakdown">
+              <div className="mb-2 flex items-center justify-between gap-2">
+                <h2 className="text-xs font-bold uppercase tracking-wider text-slate-800 sm:text-sm">Desglose de competencias</h2>
+                <span className="shrink-0 rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-semibold text-unal-blue">4 áreas</span>
+              </div>
+              <div className="flex flex-col gap-2">
+                {skills.map((skill) => (
+                  <div key={skill.name} className="flex items-center gap-3 rounded-xl border border-slate-100 bg-slate-50 px-3 py-2">
+                    <span className="w-20 shrink-0 truncate text-[10px] font-medium text-slate-500 sm:w-24 sm:text-xs">{skill.name}</span>
+                    <div className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-slate-200">
+                      <div className={`h-full rounded-full ${skill.color}`} style={{ width: `${skill.score}%` }} />
+                    </div>
+                    <span className="w-10 shrink-0 text-right text-xs font-black text-slate-800 sm:text-sm">{skill.score}%</span>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            <button
+              type="button"
+              className="flex w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-unal-blue via-[#12497d] to-unal-blue px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow-md transition-all hover:from-blue-900 hover:to-blue-800 active:scale-[0.98]"
+            >
+              <span className="material-symbols-outlined text-[17px] text-emerald-400">description</span>
+              <span>Realizar examen</span>
+            </button>
+          </div>
+
+          <div className="flex min-h-[420px] flex-col items-center justify-center rounded-2xl bg-gradient-to-b from-blue-50/80 to-white p-3 text-center sm:p-4">
+            <img
+              alt="Mascota Búho UNAL con hoodie vino tinto"
+              className="h-[min(58vh,500px)] w-full max-w-[460px] object-contain drop-shadow-lg sm:h-[min(62vh,540px)]"
+              src={NachoTest}
+            />
+            <div className="-mt-1 text-center" data-purpose="competency-level">
+              <div className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-blue-800">
+                <span className="material-symbols-outlined text-[14px] text-blue-600">verified</span>
+                <span>Nivel alcanzado</span>
+              </div>
+              <p className="mt-1.5 text-3xl font-black leading-none tracking-tight text-unal-blue sm:text-4xl">LEVEL B1</p>
+              <span className="mt-1 block text-[11px] font-extrabold uppercase tracking-widest text-slate-500">ACHIEVED</span>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
   );
 }
