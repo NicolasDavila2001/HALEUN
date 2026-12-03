@@ -56,7 +56,10 @@ SECRET_KEY = os.environ.get(
     'django-insecure-haleun-dev-only-change-before-production',
 )
 DEBUG = _env_bool('DJANGO_DEBUG', default=True)
-ALLOWED_HOSTS = _env_list('DJANGO_ALLOWED_HOSTS', ['localhost', '127.0.0.1', 'backend'])
+ALLOWED_HOSTS = _env_list('DJANGO_ALLOWED_HOSTS', ["localhost",
+    "127.0.0.1",
+    "backend",
+    "melon-workstation.tailed390f.ts.net",])
 
 
 INSTALLED_APPS = [
@@ -158,7 +161,7 @@ SIMPLE_JWT = {
 
 CORS_ALLOWED_ORIGINS = _env_list(
     'CORS_ALLOWED_ORIGINS',
-    ['http://localhost:5173', 'http://127.0.0.1:5173', "http://localhost:5174",],
+    ['http://localhost:5173', 'http://127.0.0.1:5173', "http://localhost:5174","https://melon-workstation.tailed390f.ts.net",],
 )
 CORS_ALLOW_CREDENTIALS = True
 
