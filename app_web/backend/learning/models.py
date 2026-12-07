@@ -485,7 +485,7 @@ class UnitExam(models.Model):
     )
 
     def __str__(self) -> str:
-        return f"LessonExam: {self.lesson.title}"
+        return f"UnitExam: {self.lesson.title}"
 
 
 class DiagnosticExam(models.Model):
@@ -528,18 +528,18 @@ class Option(models.Model):
         return str(self.text)
 
 
-class LessonExamResult(models.Model):
-    """Individual learner attempt and score on a LessonExam."""
+class UnitExamResult(models.Model):
+    """Individual learner attempt and score on a UnitExam."""
 
-    lesson_exam = models.ForeignKey(
-        LessonExam,
+    unit_exam = models.ForeignKey(
+        UnitExam,
         on_delete=models.CASCADE,
         related_name="results",
     )
     learner = models.ForeignKey(
         Learner,
         on_delete=models.CASCADE,
-        related_name="lesson_exam_results",
+        related_name="unit_exams_results",
     )
     score = models.FloatField()
     approved = models.BooleanField()
@@ -590,8 +590,8 @@ class Advancement(models.Model):
     lesson = models.ForeignKey(
         Lesson, on_delete=models.CASCADE, related_name="advancements"
     )
-    lesson_exam_result = models.OneToOneField(
-        LessonExamResult,
+    unit_exam_result = models.OneToOneField(
+        UnitExamResult,
         on_delete=models.SET_NULL,
         null=True,
         blank=True,
