@@ -474,14 +474,14 @@ class Exam(models.Model):
         return f"Exam #{self.pk} (max {self.max_score})"
 
 
-class LessonExam(models.Model):
-    """Predefined exam attached to a Vocabulary or Grammar lesson (US11)."""
+class UnitExam(models.Model):
+    """Predefined final unit exam"""
 
     exam = models.OneToOneField(
-        Exam, on_delete=models.CASCADE, related_name="lesson_exam"
+        Exam, on_delete=models.CASCADE, related_name="unit_exam"
     )
-    lesson = models.OneToOneField(
-        Lesson, on_delete=models.CASCADE, related_name="lesson_exam"
+    unit = models.OneToOneField(
+        Unit, on_delete=models.CASCADE, related_name="unit_exam"
     )
 
     def __str__(self) -> str:
@@ -508,7 +508,6 @@ class Question(models.Model):
     """Extensible question model only multiple-choice items (NFR21)."""
     exam = models.ForeignKey(Exam, on_delete=models.CASCADE, related_name="questions")
     question_text = models.TextField()
-    expected_answer = models.TextField()
     order_index = models.IntegerField(default=1)
 
     class Meta:
