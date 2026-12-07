@@ -474,12 +474,9 @@ class Exam(models.Model):
         return f"Exam #{self.pk} (max {self.max_score})"
 
 
-class UnitExam(models.Model):
+class UnitExam(Exam):
     """Predefined final unit exam"""
 
-    exam = models.OneToOneField(
-        Exam, on_delete=models.CASCADE, related_name="unit_exam"
-    )
     unit = models.OneToOneField(
         Unit, on_delete=models.CASCADE, related_name="unit_exam"
     )
@@ -488,12 +485,9 @@ class UnitExam(models.Model):
         return f"UnitExam: {self.unit.title}"
 
 
-class DiagnosticExam(models.Model):
+class DiagnosticExam(Exam):
     """Placement exam template for determining a learner's CEFR level (US05a)."""
 
-    exam = models.OneToOneField(
-        Exam, on_delete=models.CASCADE, related_name="diagnostic_exam"
-    )
     language = models.ForeignKey(
         Language,
         on_delete=models.CASCADE,
