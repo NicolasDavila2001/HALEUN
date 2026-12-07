@@ -505,11 +505,10 @@ class DiagnosticExam(models.Model):
 
 
 class Question(models.Model):
-    """Extensible question model supporting open and multiple-choice items (NFR21)."""
+    """Extensible question model only multiple-choice items (NFR21)."""
     exam = models.ForeignKey(Exam, on_delete=models.CASCADE, related_name="questions")
     question_text = models.TextField()
     expected_answer = models.TextField()
-    options = models.JSONField(null=True, blank=True)
     order_index = models.IntegerField(default=1)
 
     class Meta:
@@ -521,7 +520,9 @@ class Question(models.Model):
 
 class Option(models.Model):
     """Option for multiple answer questions"""
-    correct = models.BooleanField()
+    question = models.ForeignKey(Question, on_delete=models.CASCADE,
+                                 related_name="options")
+    correct = models.BooleanField(default=False)
     text = models.CharField(max_length=200)
 
     def __str__(self) -> str:
