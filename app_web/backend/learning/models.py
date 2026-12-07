@@ -31,9 +31,6 @@ def validate_unal_email(value: str) -> None:
             code="invalid_institutional_email",
         )
 
-    def __str__(self):
-        return str(self.name)
-
 
 # ==========================================
 # 1. USUARIOS Y PERFILES
@@ -149,9 +146,6 @@ class Language(models.Model):
     def __str__(self) -> str:
         return f"{self.name} ({self.code})"
 
-    def __str__(self):
-        return str(self.name)
-
 
 class Level(models.Model):
     """CEFR proficiency level scoped to a language."""
@@ -214,9 +208,6 @@ class Unit(models.Model):
     def __str__(self) -> str:
         return f"{self.level.code} · {self.title}"
 
-    def __str__(self):
-        return str(self.title)
-
 
 class Lesson(models.Model):
     """Base guided lesson belonging to a unit."""
@@ -252,9 +243,6 @@ class Lesson(models.Model):
 
     def __str__(self) -> str:
         return f"{self.unit.title} - {self.title}"
-
-    def __str__(self):
-        return str(self.title)
 
 
 class RoleplayScenario(models.Model):
@@ -488,8 +476,6 @@ class Exam(models.Model):
     def __str__(self) -> str:
         return f"Exam #{self.pk} (max {self.max_score})"
 
-    def __str__(self):
-        return str(self.title)
 
 class LessonExam(models.Model):
     """Predefined exam attached to a Vocabulary or Grammar lesson (US11)."""
@@ -522,25 +508,11 @@ class DiagnosticExam(models.Model):
     def __str__(self) -> str:
         return f"DiagnosticExam ({self.language.name})"
 
-    def __str__(self):
-        return str(self.codename)
-
 
 class Question(models.Model):
     """Extensible question model supporting open and multiple-choice items (NFR21)."""
-
-    class QuestionType(models.TextChoices):
-        OPEN = "open", "Open"
-        MULTIPLE_CHOICE = "multiple_choice", "Multiple Choice"
-        VOICE = "voice", "Voice"
-
     exam = models.ForeignKey(Exam, on_delete=models.CASCADE, related_name="questions")
-    question_type = models.CharField(
-        max_length=30,
-        choices=QuestionType.choices,
-        default=QuestionType.OPEN,
-    )
-    prompt_text = models.TextField()
+    question_text = models.TextField()
     expected_answer = models.TextField()
     options = models.JSONField(null=True, blank=True)
     order_index = models.IntegerField(default=1)
@@ -550,6 +522,15 @@ class Question(models.Model):
 
     def __str__(self) -> str:
         return f"Q{self.order_index} (Exam #{self.exam_id})"
+
+
+class Option(models.Model):
+    """Option for multiple answer questions"""
+    correct = models.BooleanField()
+    text = models.CharField(max_length=200)
+
+    def __str__(self) -> str:
+        return str(self.text)
 
 
 class LessonExamResult(models.Model):
