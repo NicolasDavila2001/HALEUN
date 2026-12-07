@@ -6,21 +6,21 @@ from learning.models import (
     AIProvider,
     AISupportedLanguage,
     DiagnosticExam,
-    Exam,
     GrammarLesson,
     GrammarLessonTopic,
     GrammarTopic,
     InterestCategory,
     InterestCategoryVocabulary,
     Language,
-    LessonExam,
     Level,
     LLM,
+    Option,
     Question,
     RoleplayLesson,
     RoleplayLessonTopic,
     RoleplayScenario,
     Unit,
+    UnitExam,
     User,
     VocabularyLesson,
     VocabularyLessonTopic,
@@ -165,42 +165,59 @@ class Command(BaseCommand):
                 roleplay_lesson=roleplay_lesson,
             )
 
-        # Sample LessonExam for Vocabulary Lesson (ADR-03)
-        if not LessonExam.objects.filter(lesson=vocab_lesson).exists():
-            exam = Exam.objects.create(
+        # Sample UnitExam for Unit 1 (ADR-03)
+        if not UnitExam.objects.filter(unit=unit_1).exists():
+            unit_exam = UnitExam.objects.create(
                 max_score=100,
                 passing_score=70,
                 created_by=admin_profile,
+                unit=unit_1,
             )
-            LessonExam.objects.create(exam=exam, lesson=vocab_lesson)
-            Question.objects.get_or_create(
-                exam=exam,
+            question, _ = Question.objects.get_or_create(
+                exam=unit_exam,
                 order_index=1,
                 defaults={
-                    'question_type': Question.QuestionType.MULTIPLE_CHOICE,
-                    'prompt_text': 'Which word refers to your main field of study at the university?',
-                    'expected_answer': 'major',
-                    'options': ['campus', 'major', 'schedule', 'building'],
+                    'question_text': 'Which word refers to your main field of study at the university?',
                 },
             )
+            for option_text, is_correct in (
+                ('campus', False),
+                ('major', True),
+                ('schedule', False),
+                ('building', False),
+            ):
+                Option.objects.get_or_create(
+                    question=question,
+                    text=option_text,
+                    defaults={'correct': is_correct},
+                )
 
         # Sample DiagnosticExam for English
         if not DiagnosticExam.objects.filter(language=english).exists():
-            diag_exam = Exam.objects.create(
+            diag_exam = DiagnosticExam.objects.create(
                 max_score=100,
                 passing_score=0,
                 created_by=admin_profile,
+                language=english,
             )
-            DiagnosticExam.objects.create(exam=diag_exam, language=english)
-            Question.objects.get_or_create(
+            question, _ = Question.objects.get_or_create(
                 exam=diag_exam,
                 order_index=1,
                 defaults={
-                    'question_type': Question.QuestionType.VOICE,
-                    'prompt_text': 'Introduce yourself and tell us about your academic interests in English.',
-                    'expected_answer': 'Coherent self-introduction using basic present tense.',
+                    'question_text': 'Which sentence correctly introduces yourself in English?',
                 },
             )
+            for option_text, is_correct in (
+                ('My name is Ana and I study Systems Engineering.', True),
+                ('My name Ana is and study I Systems Engineering.', False),
+                ('I name is Ana and study Systems Engineering.', False),
+                ('My name is Ana and I studies Systems Engineering.', False),
+            ):
+                Option.objects.get_or_create(
+                    question=question,
+                    text=option_text,
+                    defaults={'correct': is_correct},
+                )
 
         # Interest Categories (ADR-01, FR27-FR32)
         categories_data = [
