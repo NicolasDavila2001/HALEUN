@@ -1,8 +1,9 @@
 import { useNavigate } from 'react-router-dom';
 import nachoHome from '../assets/Nacho_Menu.png';
+import { useAuth } from '../context/AuthContext';
 import { useI18n } from '../context/I18nContext';
 
-const homeOptions = [
+const studentOptions = [
   {
     path: '/lecciones',
     chooseModelFirst: true,
@@ -28,6 +29,39 @@ const homeOptions = [
   },
 ];
 
+const adminOptions = [
+  {
+    adminPath: '/admin/learning/unit/',
+    title: 'home.adminCurriculumTitle',
+    description: 'home.adminCurriculumDesc',
+    icon: 'menu_book',
+    color: 'green',
+  },
+  {
+    adminPath: '/admin/learning/user/',
+    title: 'home.adminUsersTitle',
+    description: 'home.adminUsersDesc',
+    icon: 'group',
+    color: 'navy',
+  },
+  {
+    adminPath: '/admin/learning/level/',
+    title: 'home.adminLevelsTitle',
+    description: 'home.adminLevelsDesc',
+    icon: 'stairs',
+    color: 'maroon',
+  },
+  {
+    adminPath: '/admin/learning/diagnosticexam/',
+    title: 'home.adminExamsTitle',
+    description: 'home.adminExamsDesc',
+    icon: 'quiz',
+    color: 'green',
+  },
+];
+
+const backendBaseUrl = (import.meta.env.VITE_API_URL || 'http://localhost:8000/api').replace(/\/api\/?$/, '');
+
 const optionColors = {
   green: {
     card: 'hover:border-unal-green/50',
@@ -51,7 +85,10 @@ const optionColors = {
 
 export default function Home() {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const { t } = useI18n();
+  const isAdministrator = user?.role === 'administrator';
+  const homeOptions = isAdministrator ? adminOptions : studentOptions;
 
   return (
     <div className="relative flex-1 w-full min-w-0 bg-background">
@@ -61,28 +98,32 @@ export default function Home() {
 
         <div className="z-10 mx-auto mb-4 shrink-0 text-center">
           <h1 className="font-display text-2xl font-bold leading-tight tracking-tight text-unal-navy sm:text-3xl md:text-[32px]">
-            {t('home.greetingPrefix')} <span className="inline-block text-unal-green">HALEUN</span>!
+            {isAdministrator ? t('home.adminGreeting') : t('home.greetingPrefix')} <span className="inline-block text-unal-green">HALEUN</span>!
           </h1>
           <p className="mt-0.5 font-sans text-xs font-medium text-slate-600 sm:text-sm md:text-base">
-            {t('home.question')}
+            {isAdministrator ? t('home.adminQuestion') : t('home.question')}
           </p>
         </div>
 
         <section className="z-10 mx-auto grid w-full max-w-[1200px] flex-1 grid-cols-1 items-stretch gap-5 md:min-h-[480px] md:grid-cols-2 md:gap-8">
-                    <div className="flex min-h-[440px] flex-col gap-4 md:min-h-0">
+          <div className="flex min-h-[440px] flex-col gap-4 md:min-h-0">
             {homeOptions.map((option) => {
               const colors = optionColors[option.color];
               return (
                 <button
-                  key={option.path}
-                  className={`group relative flex min-h-[132px] flex-1 items-center gap-5 overflow-hidden rounded-2xl border-2 border-transparent bg-white p-5 text-left shadow-sm transition-all duration-200 hover:bg-slate-50/80 hover:shadow-md sm:p-6 ${colors.card}`}
+                  key={option.path || option.adminPath}
+                  className={`group relative flex ${isAdministrator ? 'min-h-[96px]' : 'min-h-[132px]'} flex-1 items-center gap-5 overflow-hidden rounded-2xl border-2 border-transparent bg-white p-5 text-left shadow-sm transition-all duration-200 hover:bg-slate-50/80 hover:shadow-md sm:p-6 ${colors.card}`}
                   type="button"
-                  onClick={() =>
+                  onClick={() => {
+                    if (isAdministrator) {
+                      window.location.assign(`${backendBaseUrl}${option.adminPath}`);
+                      return;
+                    }
                     navigate(
                       option.chooseModelFirst ? '/modelos' : option.path,
                       option.chooseModelFirst ? { state: { returnTo: option.path } } : undefined,
-                    )
-                  }
+                    );
+                  }}
                 >
                   <span className={`absolute inset-x-0 top-0 h-1 bg-gradient-to-r ${colors.stripe}`} />
                   <span className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-xl shadow-inner transition-all group-hover:scale-105 sm:h-16 sm:w-16 ${colors.icon}`}>
