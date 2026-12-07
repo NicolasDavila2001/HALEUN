@@ -179,9 +179,6 @@ class Level(models.Model):
     def __str__(self) -> str:
         return f"{self.language.code.upper()} - {self.code} ({self.name})"
 
-    def __str__(self):
-        return str(self.code)
-
 
 class Unit(models.Model):
     """Thematic learning unit within a CEFR level."""
@@ -490,8 +487,6 @@ class LessonExam(models.Model):
     def __str__(self) -> str:
         return f"LessonExam: {self.lesson.title}"
 
-    def __str__(self):
-        return str(self.codename)
 
 class DiagnosticExam(models.Model):
     """Placement exam template for determining a learner's CEFR level (US05a)."""
@@ -620,9 +615,6 @@ class Advancement(models.Model):
 # ==========================================
 # 5. PROVEEDORES DE IA Y CONEXIONES (ADR-04 / ADR-06)
 # ==========================================
-
-    def __str__(self):
-        return str(self.prompt_text)
 
 
 class AIProvider(models.Model):
