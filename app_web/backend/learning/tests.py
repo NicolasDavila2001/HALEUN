@@ -15,7 +15,6 @@ from .models import (
     AIConnection,
     AIProvider,
     ConversationTurn,
-    Exam,
     FreeSession,
     GrammarLesson,
     InterestCategory,
@@ -23,14 +22,15 @@ from .models import (
     Language,
     Learner,
     LearnerTurn,
-    LessonExam,
-    LessonExamResult,
     Level,
     ModerationReport,
+    Option,
     PracticeSession,
     RoleplayLesson,
     RoleplayScenario,
     Unit,
+    UnitExam,
+    UnitExamResult,
     User,
     VocabularyLesson,
     VocabularyTopic,
@@ -241,32 +241,33 @@ class HaleunSchemaAndSeedTests(TestCase):
         self.assertEqual(grammar_lesson.lesson_ptr.lesson_type, "grammar")
         self.assertEqual(roleplay_lesson.lesson_ptr.lesson_type, "roleplay")
 
-        exam = Exam.objects.create(
-            max_score=100, passing_score=70, created_by=self.admin_profile
+        unit_exam = UnitExam.objects.create(
+            max_score=100,
+            passing_score=70,
+            created_by=self.admin_profile,
+            unit=unit,
         )
-        lesson_exam = LessonExam.objects.create(exam=exam, lesson=vocab_lesson)
-        exam_result = LessonExamResult.objects.create(
-            lesson_exam=lesson_exam,
+        exam_result = UnitExamResult.objects.create(
+            unit_exam=unit_exam,
             learner=self.learner,
             score=85.0,
             approved=True,
             feedback="Great vocabulary usage.",
         )
+        self.assertEqual(exam_result.unit_exam, unit_exam)
         vocab_adv = Advancement.objects.create(
             learner=self.learner,
             lesson=vocab_lesson,
-            lesson_exam_result=exam_result,
             evaluation_score=85.0,
         )
         roleplay_adv = Advancement.objects.create(
             learner=self.learner,
             lesson=roleplay_lesson,
-            lesson_exam_result=None,
             evaluation_score=90.0,
             feedback="Natural conversation flow.",
         )
-        self.assertIsNotNone(vocab_adv.lesson_exam_result)
-        self.assertIsNone(roleplay_adv.lesson_exam_result)
+        self.assertEqual(vocab_adv.evaluation_score, 85.0)
+        self.assertEqual(roleplay_adv.evaluation_score, 90.0)
 
     def test_interest_category_vocabulary_filtering_and_sessions(self):
         category = InterestCategory.objects.create(
@@ -389,6 +390,8 @@ class HaleunSchemaAndSeedTests(TestCase):
         call_command("seed_haleun")
         self.assertEqual(Level.objects.filter(language__code="en").count(), 4)
         self.assertEqual(InterestCategory.objects.count(), 3)
+        self.assertEqual(Option.objects.count(), 8)
+        self.assertEqual(Option.objects.filter(correct=True).count(), 2)
         self.assertTrue(
             AIProvider.objects.filter(slug="google-gemini", is_active=True).exists()
         )
