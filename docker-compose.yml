@@ -25,6 +25,7 @@ services:
     environment:
       DB_ENGINE: postgres
       POSTGRES_HOST: db
+      SPEECH_SERVICE_URL: http://speech-service:8001
     volumes:
       - ./app_web/backend:/app
     ports:
@@ -47,6 +48,36 @@ services:
       - "5174:5173"
     depends_on:
       - backend
+  
+  speech-service:
+    build:
+      context: ./speech_service
+
+    container_name: haleun-speech-service
+
+    env_file:
+      - ./speech_service/.env
+
+    environment:
+      STT_DEVICE: auto
+      TTS_DEVICE: cpu
+
+    volumes:
+      - ./speech_service/app:/app/app
+      - model-cache:/models
+
+    restart: unless-stopped
+
+    healthcheck:
+      test:
+        - CMD
+        - python3
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://localhost:8001/health', timeout=5)"
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
 
 volumes:
   postgres_data:

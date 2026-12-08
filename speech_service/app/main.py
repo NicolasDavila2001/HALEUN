@@ -21,7 +21,12 @@ from app.auth import verify_api_key
 from app.stt import SpeechToText
 from pydantic import BaseModel, Field
 from fastapi.responses import Response
-from app.tts import TextToSpeech
+from app.stt import SpeechToText, ModelNotActiveError
+from app.model_manager import ModelManager
+from threading import Lock
+from uuid import uuid4
+
+from fastapi import BackgroundTasks
 
 
 logger = logging.getLogger("uvicorn.error")
@@ -36,8 +41,17 @@ async def lifespan(app: FastAPI):
 
     logger.info("Initializing Speech Service...")
 
-    app.state.stt = SpeechToText()
-    app.state.tts = TextToSpeech()
+    app.state.model_manager = ModelManager()
+
+    app.state.stt = SpeechToText(
+        app.state.model_manager
+    )
+
+    app.state.tts = None
+    app.state.tts_lock = Lock()
+
+    app.state.downloads = {}
+    app.state.download_lock = Lock()
 
     logger.info("Speech Service ready")
 
@@ -45,6 +59,7 @@ async def lifespan(app: FastAPI):
 
     del app.state.stt
     del app.state.tts
+    del app.state.model_manager
 
 
 app = FastAPI(
@@ -76,6 +91,27 @@ def health():
 def auth_check(_=Depends(verify_api_key)):
     return {"authenticated": True}
 
+@app.get("/v1/stt/models")
+def list_stt_models(request: Request, _=Depends(verify_api_key)):
+    manager = request.app.state.model_manager
+
+    return {
+        "models": manager.list_models()
+    }
+
+@app.get("/v1/stt/capabilities")
+def stt_capabilities(
+    request: Request,
+    _=Depends(verify_api_key)
+):
+    return request.app.state.stt.get_capabilities()
+
+@app.get("/v1/stt/configuration")
+def get_stt_configuration(
+    request: Request,
+    _=Depends(verify_api_key)
+):
+    return request.app.state.stt.get_configuration()
 
 @app.post("/v1/transcriptions")
 def transcribe(
@@ -103,6 +139,12 @@ def transcribe(
         return request.app.state.stt.transcribe(
             audio=audio.file,
             language=language
+        )
+
+    except ModelNotActiveError as error:
+        raise HTTPException(
+            status_code=503,
+            detail=str(error)
         )
 
     except Exception:
@@ -157,7 +199,10 @@ def synthesize(
 ):
 
     try:
+        with request.app.state.tts_lock:
 
+            if request.app.state.tts is None:
+                request.app.state.tts = TextToSpeech()
         result = request.app.state.tts.synthesize(
             text=payload.text,
             language=payload.language,
@@ -194,3 +239,149 @@ def synthesize(
             status_code=500,
             detail="Speech synthesis failed"
         )
+
+class STTConfigurationRequest(BaseModel):
+    model: str
+    device: Literal["auto", "cpu", "cuda"] = "auto"
+
+
+@app.put("/v1/stt/configuration")
+def set_stt_configuration(
+    request: Request,
+    payload: STTConfigurationRequest,
+    _=Depends(verify_api_key)
+):
+    try:
+        return request.app.state.stt.activate_model(
+            model_name=payload.model,
+            device=payload.device
+        )
+
+    except ValueError as error:
+        raise HTTPException(
+            status_code=400,
+            detail=str(error)
+        )
+
+    except Exception:
+        logger.exception("STT activation failed")
+
+        raise HTTPException(
+            status_code=500,
+            detail="Model activation failed"
+        )
+
+class ModelDownloadRequest(BaseModel):
+    models: list[str] = Field(
+        min_length=1,
+        max_length=18
+    )
+
+
+def download_models(app, job_id, models):
+
+    manager = app.state.model_manager
+
+    with app.state.download_lock:
+        job = app.state.downloads[job_id]
+        job["status"] = "downloading"
+
+    try:
+        for model_name in models:
+
+            with app.state.download_lock:
+                job["current_model"] = model_name
+
+            manager.download(model_name)
+
+            with app.state.download_lock:
+                job["completed"].append(model_name)
+
+        with app.state.download_lock:
+            job["status"] = "completed"
+
+    except Exception:
+        logger.exception("Model download failed")
+
+        with app.state.download_lock:
+            job["status"] = "failed"
+            job["error"] = "Model download failed"
+
+    finally:
+        with app.state.download_lock:
+            job["current_model"] = None
+
+
+@app.post("/v1/stt/downloads", status_code=202)
+def create_download(
+    request: Request,
+    payload: ModelDownloadRequest,
+    background_tasks: BackgroundTasks,
+    _=Depends(verify_api_key)
+):
+    manager = request.app.state.model_manager
+
+    models = list(dict.fromkeys(payload.models))
+
+    try:
+        for model_name in models:
+            manager.validate_model(model_name)
+
+    except ValueError as error:
+        raise HTTPException(
+            status_code=400,
+            detail=str(error)
+        )
+
+    with request.app.state.download_lock:
+
+        for job in request.app.state.downloads.values():
+            if job["status"] in ("pending", "downloading"):
+                raise HTTPException(
+                    status_code=409,
+                    detail="Another download is in progress"
+                )
+
+        job_id = str(uuid4())
+
+        request.app.state.downloads[job_id] = {
+            "id": job_id,
+            "status": "pending",
+            "models": models,
+            "completed": [],
+            "current_model": None,
+            "error": None
+        }
+
+    background_tasks.add_task(
+        download_models,
+        request.app,
+        job_id,
+        models
+    )
+
+    return {
+        "id": job_id,
+        "status": "pending"
+    }
+
+
+@app.get("/v1/stt/downloads/{job_id}")
+def get_download_status(
+    request: Request,
+    job_id: str,
+    _=Depends(verify_api_key)
+):
+    with request.app.state.download_lock:
+        job = request.app.state.downloads.get(job_id)
+
+        if job is None:
+            raise HTTPException(
+                status_code=404,
+                detail="Download job not found"
+            )
+
+        return {
+            **job,
+            "completed": list(job["completed"])
+        }

@@ -317,3 +317,255 @@ async function transcribeAudio(blob) {
         $("record-button").disabled = false;
     }
 }
+
+
+async function modelRequest(path, options = {}) {
+
+    const apiKey = $("api-key").value.trim();
+
+    if (!apiKey) {
+        throw new Error("Enter your API key first.");
+    }
+
+    const response = await fetch(path, {
+        ...options,
+        headers: {
+            "Content-Type": "application/json",
+            "X-API-Key": apiKey,
+            ...options.headers
+        }
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(
+            typeof data.detail === "string"
+                ? data.detail
+                : `HTTP ${response.status}`
+        );
+    }
+
+    return data;
+}
+
+
+function showConfiguration(config) {
+
+    if (!config.ready) {
+        $("model-status").textContent =
+            "No active model";
+
+        return;
+    }
+
+    $("active-model").value = config.model;
+    $("stt-device").value = config.requested_device;
+
+    $("model-status").textContent =
+        `Model: ${config.model} | ` +
+        `Device: ${config.active_device} | ` +
+        `Compute: ${config.compute_type}` +
+        (config.fallback_used ? " | CPU fallback" : "");
+}
+
+
+async function refreshModels() {
+
+    try {
+
+        const [catalog, capabilities, config] =
+            await Promise.all([
+                modelRequest("/v1/stt/models"),
+                modelRequest("/v1/stt/capabilities"),
+                modelRequest("/v1/stt/configuration")
+            ]);
+
+        $("hardware-status").textContent =
+            `CPU: available | CUDA: ${
+                capabilities.cuda_available
+                    ? `${capabilities.cuda_device_count} device(s)`
+                    : "unavailable"
+            }`;
+
+        const container = $("model-catalog");
+        const activeSelect = $("active-model");
+
+        container.replaceChildren();
+        activeSelect.replaceChildren();
+
+        for (const model of catalog.models) {
+
+            const row = document.createElement("div");
+
+            const checkbox = document.createElement("input");
+
+            checkbox.type = "checkbox";
+            checkbox.value = model.id;
+            checkbox.disabled = model.downloaded;
+
+            const label = document.createElement("label");
+
+            label.append(
+                checkbox,
+                ` ${model.id} — ${
+                    model.downloaded
+                        ? "Downloaded"
+                        : "Not installed"
+                }`
+            );
+
+            row.appendChild(label);
+            container.appendChild(row);
+
+            if (model.downloaded) {
+
+                const option = document.createElement("option");
+
+                option.value = model.id;
+                option.textContent = model.id;
+
+                activeSelect.appendChild(option);
+            }
+        }
+
+        $("activate-model").disabled =
+            activeSelect.options.length === 0;
+
+        showConfiguration(config);
+
+    } catch (error) {
+
+        $("model-status").textContent = error.message;
+    }
+}
+
+
+async function downloadSelectedModels() {
+
+    const models = Array.from(
+        document.querySelectorAll(
+            "#model-catalog input:checked"
+        )
+    ).map(input => input.value);
+
+    if (!models.length) {
+
+        $("download-status").textContent =
+            "Select at least one model.";
+
+        return;
+    }
+
+    $("download-models").disabled = true;
+    $("refresh-models").disabled = true;
+
+    try {
+
+        const job = await modelRequest(
+            "/v1/stt/downloads",
+            {
+                method: "POST",
+                body: JSON.stringify({ models })
+            }
+        );
+
+        while (true) {
+
+            const progress = await modelRequest(
+                `/v1/stt/downloads/${job.id}`
+            );
+
+            $("download-status").textContent =
+                `${progress.status} | ` +
+                `${progress.completed.length}/${models.length}` +
+                (progress.current_model
+                    ? ` | ${progress.current_model}`
+                    : "");
+
+            if (progress.status === "completed") {
+                break;
+            }
+
+            if (progress.status === "failed") {
+                throw new Error(progress.error);
+            }
+
+            await new Promise(
+                resolve => setTimeout(resolve, 2000)
+            );
+        }
+
+        await refreshModels();
+
+    } catch (error) {
+
+        $("download-status").textContent = error.message;
+
+    } finally {
+
+        $("download-models").disabled = false;
+        $("refresh-models").disabled = false;
+    }
+}
+
+
+async function activateSelectedModel() {
+
+    const model = $("active-model").value;
+    const device = $("stt-device").value;
+
+    if (!model) {
+        $("model-status").textContent =
+            "Download and select a model first.";
+
+        return;
+    }
+
+    $("activate-model").disabled = true;
+    $("record-button").disabled = true;
+
+    $("model-status").textContent =
+        `Loading ${model} on ${device}...`;
+
+    try {
+
+        const config = await modelRequest(
+            "/v1/stt/configuration",
+            {
+                method: "PUT",
+                body: JSON.stringify({
+                    model,
+                    device
+                })
+            }
+        );
+
+        showConfiguration(config);
+
+    } catch (error) {
+
+        $("model-status").textContent = error.message;
+
+    } finally {
+
+        $("activate-model").disabled = false;
+        $("record-button").disabled = false;
+    }
+}
+
+
+$("refresh-models").addEventListener(
+    "click",
+    refreshModels
+);
+
+$("download-models").addEventListener(
+    "click",
+    downloadSelectedModels
+);
+
+$("activate-model").addEventListener(
+    "click",
+    activateSelectedModel
+);
