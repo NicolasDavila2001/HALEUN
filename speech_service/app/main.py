@@ -22,6 +22,7 @@ from app.stt import SpeechToText
 from pydantic import BaseModel, Field
 from fastapi.responses import Response
 from app.stt import SpeechToText, ModelNotActiveError
+from app.tts import TextToSpeech
 from app.model_manager import ModelManager
 from threading import Lock
 from uuid import uuid4

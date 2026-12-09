@@ -55,12 +55,18 @@ services:
 
     container_name: haleun-speech-service
 
+    runtime: ${SPEECH_RUNTIME:-runc}
+
     env_file:
-      - ./speech_service/.env
+      - .env
 
     environment:
-      STT_DEVICE: auto
+      NVIDIA_VISIBLE_DEVICES: all
+      NVIDIA_DRIVER_CAPABILITIES: compute,utility
       TTS_DEVICE: cpu
+
+    ports:
+      - "8001:8001"
 
     volumes:
       - ./speech_service/app:/app/app
@@ -81,3 +87,4 @@ services:
 
 volumes:
   postgres_data:
+  model-cache:
