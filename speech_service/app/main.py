@@ -386,3 +386,105 @@ def get_download_status(
             **job,
             "completed": list(job["completed"])
         }
+
+
+class SynthesisSegment(BaseModel):
+
+    language: Literal["en", "es"]
+
+    text: str = Field(
+        min_length=1,
+        max_length=1000
+    )
+
+
+class MultilingualSynthesisRequest(BaseModel):
+
+    segments: list[SynthesisSegment] = Field(
+        min_length=1,
+        max_length=20
+    )
+
+    speed: float = Field(
+        default=1.0,
+        ge=0.5,
+        le=2.0
+    )
+
+
+@app.post(
+    "/v1/syntheses/multilingual",
+    response_class=Response
+)
+def synthesize_multilingual(
+    request: Request,
+    payload: MultilingualSynthesisRequest,
+    _=Depends(verify_api_key)
+):
+
+    try:
+
+        segments = [
+            segment.model_dump()
+            for segment in payload.segments
+        ]
+
+        if any(
+            not segment["text"].strip()
+            for segment in segments
+        ):
+            raise ValueError("Empty synthesis segment")
+
+        total_length = sum(
+            len(segment["text"])
+            for segment in segments
+        )
+
+        if total_length > 1000:
+            raise ValueError(
+                "Combined text exceeds 1000 characters"
+            )
+
+        with request.app.state.tts_lock:
+
+            if request.app.state.tts is None:
+                request.app.state.tts = TextToSpeech()
+
+        result = (
+            request.app.state.tts.synthesize_multilingual(
+                segments=segments,
+                speed=payload.speed
+            )
+        )
+
+        return Response(
+            content=result["audio"],
+            media_type="audio/wav",
+            headers={
+                "X-Inference-Time": str(
+                    result["inference_time"]
+                ),
+                "X-Audio-Duration": str(
+                    result["audio_duration"]
+                ),
+                "Cache-Control": "no-store"
+            }
+        )
+
+    except ValueError as error:
+
+        raise HTTPException(
+            status_code=400,
+            detail=str(error)
+        )
+
+    except Exception:
+
+        logger.exception(
+            "Multilingual speech synthesis failed"
+        )
+
+        raise HTTPException(
+            status_code=500,
+            detail="Multilingual synthesis failed"
+        )

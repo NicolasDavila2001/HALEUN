@@ -49,3 +49,23 @@ class SpeechClient:
         response.raise_for_status()
 
         return response.content
+
+    def synthesize_multilingual(
+        self,
+        segments: list[dict],
+        speed: float = 1.0
+    ) -> bytes:
+
+        response = requests.post(
+            f"{self.base_url}/v1/syntheses/multilingual",
+            headers=self.headers,
+            json={
+                "segments": segments,
+                "speed": speed
+            },
+            timeout=self.timeout
+        )
+
+        response.raise_for_status()
+
+        return response.content

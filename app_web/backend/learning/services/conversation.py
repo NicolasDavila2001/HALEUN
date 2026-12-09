@@ -1,4 +1,10 @@
+
+import logging
+import json
+
 from .clients import get_llm_client, get_speech_client
+
+logger = logging.getLogger(__name__)
 
 
 class ConversationService:
@@ -31,7 +37,7 @@ class ConversationService:
         # Speech-to-Text
         transcription = self.speech.transcribe(
             audio,
-            language=language
+            language="auto"
         )
 
         learner_text = transcription["text"].strip()
@@ -40,19 +46,64 @@ class ConversationService:
             raise ValueError("No speech detected")
 
         # Generate tutor response
-        tutor_text = self.llm.generate_response(
+        raw_response = self.llm.generate_response(
             text=learner_text,
             system_instruction=system_instruction,
             history=history
         )
 
-        if len(tutor_text) > 1000:
-            raise ValueError("LLM response exceeds TTS limit")
+        # Deserialize and validate structured response
+        try:
 
-        # Text-to-Speech
-        tutor_audio = self.speech.synthesize(
-            text=tutor_text,
-            language=language
+            response_data = json.loads(raw_response)
+
+            segments = response_data["segments"]
+
+            if not isinstance(segments, list):
+                raise ValueError("Invalid segments array")
+
+            if not 1 <= len(segments) <= 20:
+                raise ValueError("Invalid segment count")
+
+            for segment in segments:
+
+                if not isinstance(segment, dict):
+                    raise ValueError("Invalid segment")
+
+                if segment.get("language") not in ("en", "es"):
+                    raise ValueError("Unsupported language")
+
+                text = segment.get("text")
+
+                if not isinstance(text, str) or not text.strip():
+                    raise ValueError("Invalid segment text")
+
+                if len(text) > 1000:
+                    raise ValueError("Segment exceeds TTS limit")
+
+                segment["text"] = text.strip()
+
+            tutor_text = " ".join(
+                segment["text"]
+                for segment in segments
+            )
+
+            if len(tutor_text) > 1000:
+                raise ValueError("Response exceeds TTS limit")
+
+        except (ValueError, KeyError, TypeError) as error:
+
+            logger.exception(
+                "Invalid structured LLM response"
+            )
+
+            raise RuntimeError(
+                "LLM returned an invalid structured response"
+            ) from error
+
+        # Multilingual Text-to-Speech
+        tutor_audio = self.speech.synthesize_multilingual(
+            segments=segments
         )
 
         return {

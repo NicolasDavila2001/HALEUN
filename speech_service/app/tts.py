@@ -10,7 +10,7 @@ import numpy as np
 import soundfile as sf
 
 from kokoro import KModel, KPipeline
-
+import wave
 
 logger = logging.getLogger("uvicorn.error")
 
@@ -25,6 +25,11 @@ class TextToSpeech:
     VOICES = {
         "en": ["af_heart", "am_michael"],
         "es": ["ef_dora", "em_alex"]
+    }
+
+    DEFAULT_VOICES = {
+        "en": "af_heart",
+        "es": "ef_dora"
     }
 
     def __init__(self):
@@ -117,3 +122,83 @@ class TextToSpeech:
             "audio_duration": round(duration, 3),
             "inference_time": round(elapsed, 3)
         }
+
+    
+    def synthesize_multilingual(
+        self,
+        segments: list[dict],
+        speed: float = 1.0
+    ) -> dict:
+
+        start = time.perf_counter()
+
+        audio_chunks = []
+
+        for segment in segments:
+
+            language = segment["language"]
+            text = segment["text"]
+
+            if language not in self.DEFAULT_VOICES:
+                raise ValueError(
+                    f"Unsupported language: {language}"
+                )
+
+            voice = self.DEFAULT_VOICES[language]
+
+            result = self.synthesize(
+                text=text,
+                language=language,
+                voice=voice,
+                speed=speed
+            )
+
+            with wave.open(
+                io.BytesIO(result["audio"]), "rb"
+            ) as wav:
+
+                if (
+                    wav.getnchannels() != 1
+                    or wav.getsampwidth() != 2
+                    or wav.getframerate() != self.sample_rate
+                ):
+                    raise RuntimeError(
+                        "Incompatible audio format"
+                    )
+
+                frames = wav.readframes(
+                    wav.getnframes()
+                )
+
+                audio_chunks.append(frames)
+
+        if not audio_chunks:
+            raise ValueError("No audio was generated")
+
+        silence = b"\x00\x00" * int(
+            self.sample_rate * 0.15
+        )
+
+        combined_audio = silence.join(audio_chunks)
+
+        buffer = io.BytesIO()
+
+        with wave.open(buffer, "wb") as output:
+
+            output.setnchannels(1)
+            output.setsampwidth(2)
+            output.setframerate(self.sample_rate)
+            output.writeframes(combined_audio)
+
+        elapsed = time.perf_counter() - start
+
+        duration = len(combined_audio) / (
+            self.sample_rate * 2
+        )
+
+        return {
+            "audio": buffer.getvalue(),
+            "audio_duration": round(duration, 3),
+            "inference_time": round(elapsed, 3)
+        }
+

@@ -46,7 +46,10 @@ class LLMClient:
             json={
                 "model": self.model,
                 "messages": messages,
-                "stream": False
+                "stream": False,
+                "response_format": {
+                    "type": "json_object"
+                }
             },
             timeout=self.timeout
         )
@@ -54,6 +57,12 @@ class LLMClient:
         response.raise_for_status()
 
         result = response.json()
+
+        print(
+            "Resolved LLM model:",
+            result.get("model", "unknown"),
+            flush=True
+        )
 
         content = result["choices"][0]["message"]["content"]
 
