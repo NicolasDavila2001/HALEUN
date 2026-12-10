@@ -10,7 +10,7 @@ services:
       - .env
 
     volumes:
-      - ./app:/app/app
+      - ./app:/app/app:z
       - model-cache:/models
 
     restart: unless-stopped

@@ -26,7 +26,7 @@ services:
       DB_ENGINE: postgres
       POSTGRES_HOST: db
     volumes:
-      - ./app_web/backend:/app
+      - ./app_web/backend:/app:z
     ports:
       - "8000:8000"
     depends_on:
@@ -41,7 +41,7 @@ services:
     environment:
       VITE_API_URL: ${VITE_API_URL:-http://localhost:8000/api}
     volumes:
-      - ./app_web/frontend:/app
+      - ./app_web/frontend:/app:z
       - /app/node_modules
     ports:
       - "5174:5173"
