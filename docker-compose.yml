@@ -69,7 +69,7 @@ services:
       - "8001:8001"
 
     volumes:
-      - ./speech_service/app:/app/app
+      - ./speech_service/app:/app/app:z
       - model-cache:/models
 
     restart: unless-stopped
