@@ -10,11 +10,25 @@ from rest_framework_simplejwt.tokens import RefreshToken, TokenError
 
 from .models import (
     Administrator,
+    Advancement,
     AIConnection,
     AIProvider,
+    DiagnosticExam,
+    DiagnosticExamResult,
+    Exam,
+    GrammarTopic,
     Learner,
+    Lesson,
     Level,
+    Option,
+    Question,
+    RoleplayScenario,
+    Topic,
+    Unit,
+    UnitExam,
+    UnitExamResult,
     User,
+    VocabularyTopic,
     validate_unal_email,
 )
 
@@ -304,3 +318,288 @@ class ConversationTurnSerializer(serializers.Serializer):
                 )
 
         return history
+
+
+class UnitSummarySerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Unit
+        fields = ['id', 'title', 'order_index', 'objective']
+
+
+class VocabularyTopicSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = VocabularyTopic
+        fields = ['id', 'name', 'word', 'definition', 'example_sentence']
+
+
+class GrammarTopicSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = GrammarTopic
+        fields = ['id', 'name', 'rule_name', 'structure_formula']
+
+
+class TopicSummarySerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Topic
+        fields = ['id', 'name']
+
+
+class RoleplayScenarioSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = RoleplayScenario
+        fields = ['id', 'scenario_title', 'character_role', 'roleplay_context']
+
+
+class LessonSummarySerializer(serializers.ModelSerializer):
+    lesson_type = serializers.CharField(read_only=True)
+    unit = UnitSummarySerializer(read_only=True)
+    level = LevelSummarySerializer(source='unit.level', read_only=True)
+    status = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Lesson
+        fields = [
+            'id',
+            'title',
+            'lesson_type',
+            'order_index',
+            'learning_objective',
+            'unit',
+            'level',
+            'status',
+        ]
+
+    def get_status(self, obj: Lesson) -> str:
+        return self.context.get('lesson_statuses', {}).get(obj.pk, 'locked')
+
+
+class LessonDetailSerializer(LessonSummarySerializer):
+    content = serializers.SerializerMethodField()
+
+    class Meta(LessonSummarySerializer.Meta):
+        fields = LessonSummarySerializer.Meta.fields + ['content']
+
+    def get_content(self, obj: Lesson):
+        lesson_type = obj.lesson_type
+
+        if lesson_type == 'vocabulary':
+            return {
+                'topics': VocabularyTopicSerializer(
+                    obj.vocabularylesson.topics.all(),
+                    many=True,
+                ).data,
+            }
+
+        if lesson_type == 'grammar':
+            return {
+                'topics': GrammarTopicSerializer(
+                    obj.grammarlesson.topics.all(),
+                    many=True,
+                ).data,
+            }
+
+        if lesson_type == 'roleplay':
+            roleplay = obj.roleplaylesson
+            return {
+                'scenario': RoleplayScenarioSerializer(
+                    roleplay.roleplay_scenario
+                ).data,
+                'topics': TopicSummarySerializer(
+                    roleplay.topics.all(),
+                    many=True,
+                ).data,
+            }
+
+        return {}
+
+
+class OptionLearnerSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Option
+        fields = ['id', 'text']
+
+
+class QuestionLearnerSerializer(serializers.ModelSerializer):
+    options = OptionLearnerSerializer(many=True, read_only=True)
+
+    class Meta:
+        model = Question
+        fields = ['id', 'order_index', 'question_text', 'options']
+
+
+class UnitExamResultSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = UnitExamResult
+        fields = [
+            'id',
+            'unit_exam',
+            'score',
+            'approved',
+            'feedback',
+            'created_at',
+        ]
+
+
+class DiagnosticExamResultSerializer(serializers.ModelSerializer):
+    level_assessed = LevelSummarySerializer(read_only=True)
+
+    class Meta:
+        model = DiagnosticExamResult
+        fields = [
+            'id',
+            'diagnostic_exam',
+            'score',
+            'level_assessed',
+            'feedback',
+            'skill_breakdown',
+            'created_at',
+        ]
+
+
+class ExamSummarySerializer(serializers.ModelSerializer):
+    exam_type = serializers.SerializerMethodField()
+    unit = serializers.SerializerMethodField()
+    language = serializers.SerializerMethodField()
+    question_count = serializers.SerializerMethodField()
+    latest_result = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Exam
+        fields = [
+            'id',
+            'exam_type',
+            'max_score',
+            'passing_score',
+            'question_count',
+            'unit',
+            'language',
+            'latest_result',
+        ]
+
+    def _unit_exam(self, obj: Exam):
+        if isinstance(obj, UnitExam):
+            return obj
+        return getattr(obj, 'unitexam', None)
+
+    def _diagnostic_exam(self, obj: Exam):
+        if isinstance(obj, DiagnosticExam):
+            return obj
+        return getattr(obj, 'diagnosticexam', None)
+
+    def get_exam_type(self, obj: Exam) -> str:
+        if self._unit_exam(obj) is not None:
+            return 'unit'
+        if self._diagnostic_exam(obj) is not None:
+            return 'diagnostic'
+        return 'base'
+
+    def get_unit(self, obj: Exam):
+        unit_exam = self._unit_exam(obj)
+        if unit_exam is None:
+            return None
+        return UnitSummarySerializer(unit_exam.unit).data
+
+    def get_language(self, obj: Exam):
+        diagnostic_exam = self._diagnostic_exam(obj)
+        if diagnostic_exam is None:
+            return None
+        return {
+            'id': diagnostic_exam.language_id,
+            'name': diagnostic_exam.language.name,
+            'code': diagnostic_exam.language.code,
+        }
+
+    def get_question_count(self, obj: Exam) -> int:
+        return obj.questions.count()
+
+    def get_latest_result(self, obj: Exam):
+        learner = self.context.get('learner')
+        if learner is None:
+            return None
+
+        unit_exam = self._unit_exam(obj)
+        if unit_exam is not None:
+            result = (
+                unit_exam.results.filter(learner=learner)
+                .order_by('-created_at')
+                .first()
+            )
+            return UnitExamResultSerializer(result).data if result else None
+
+        diagnostic_exam = self._diagnostic_exam(obj)
+        if diagnostic_exam is not None:
+            result = (
+                diagnostic_exam.results.filter(learner=learner)
+                .order_by('-created_at')
+                .first()
+            )
+            return DiagnosticExamResultSerializer(result).data if result else None
+
+        return None
+
+
+class ExamDetailSerializer(ExamSummarySerializer):
+    questions = QuestionLearnerSerializer(many=True, read_only=True)
+
+    class Meta(ExamSummarySerializer.Meta):
+        fields = ExamSummarySerializer.Meta.fields + ['questions']
+
+
+class ExamAnswerSerializer(serializers.Serializer):
+    question_id = serializers.IntegerField()
+    option_id = serializers.IntegerField()
+
+
+class ExamSubmissionSerializer(serializers.Serializer):
+    answers = ExamAnswerSerializer(many=True, allow_empty=False)
+
+    def validate_answers(self, value):
+        exam = self.context.get('exam')
+        if exam is None:
+            return value
+
+        questions = {
+            question.pk: question
+            for question in exam.questions.prefetch_related('options')
+        }
+        seen_questions = set()
+
+        for answer in value:
+            question_id = answer['question_id']
+            option_id = answer['option_id']
+
+            if question_id in seen_questions:
+                raise serializers.ValidationError(
+                    'Cada pregunta debe responderse una sola vez.'
+                )
+            seen_questions.add(question_id)
+
+            question = questions.get(question_id)
+            if question is None:
+                raise serializers.ValidationError(
+                    f'La pregunta {question_id} no pertenece a este examen.'
+                )
+
+            if not any(option.pk == option_id for option in question.options.all()):
+                raise serializers.ValidationError(
+                    f'La opción {option_id} no pertenece a la pregunta {question_id}.'
+                )
+
+        return value
+
+
+class LessonCompleteSerializer(serializers.Serializer):
+    evaluation_score = serializers.FloatField(min_value=0, max_value=100)
+    feedback = serializers.CharField(required=False, allow_blank=True, default='')
+
+
+class AdvancementSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Advancement
+        fields = [
+            'id',
+            'lesson',
+            'evaluation_score',
+            'feedback',
+            'completed_at',
+        ]

@@ -181,6 +181,13 @@ SPEECH_PROVIDER = os.environ.get(
 )
 DEFAULT_INITIAL_TOKENS = int(os.environ.get('DEFAULT_INITIAL_TOKENS', '50000'))
 API_KEY_ENCRYPTION_KEY = os.environ.get('API_KEY_ENCRYPTION_KEY', '')
+LESSON_PASSING_SCORE = float(os.environ.get('LESSON_PASSING_SCORE', '70'))
+DIAGNOSTIC_LEVEL_THRESHOLDS = [
+    (0, 'A1'),
+    (50, 'A2'),
+    (70, 'B1'),
+    (85, 'B2'),
+]
 
 
 LANGUAGE_CODE = 'es-co'
