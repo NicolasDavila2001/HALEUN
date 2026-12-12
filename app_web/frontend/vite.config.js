@@ -9,6 +9,7 @@ export default defineConfig({
 
     allowedHosts: [
       'melon-workstation.tailed390f.ts.net',
+      'melon-gpu.tailed390f.ts.net',
     ],
 
     proxy: {

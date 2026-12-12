@@ -17,6 +17,48 @@
             <p>Test speech recognition and speech synthesis.</p>
             <span id="service-status">Checking service...</span>
         </header>
+        <section class="panel">
+            <h2>STT Model Management</h2>
+
+            <button id="refresh-models">
+                Refresh models
+            </button>
+
+            <p id="hardware-status"></p>
+
+            <h3>Available models</h3>
+
+            <div id="model-catalog"></div>
+
+            <button id="download-models">
+                Download selected models
+            </button>
+
+            <p id="download-status" class="status"></p>
+
+            <h3>Inference configuration</h3>
+
+            <label for="active-model">Whisper model</label>
+
+            <select id="active-model"></select>
+
+            <label for="stt-device">Execution device</label>
+
+            <select id="stt-device">
+                <option value="auto">Automatic</option>
+                <option value="cpu">CPU</option>
+                <option value="cuda">NVIDIA GPU</option>
+            </select>
+
+            <button id="activate-model">
+                Activate model
+            </button>
+
+            <p id="model-status" class="status">
+                No active model
+            </p>
+
+        </section>
 
         <section class="panel">
             <h2>Authentication</h2>
