@@ -32,7 +32,7 @@ const models = [
 export default function Modelos() {
   const navigate = useNavigate();
   const location = useLocation();
-  const returnTo = ['/lecciones', '/conversacion'].includes(location.state?.returnTo)
+  const returnTo = ['/lecciones', '/categorias'].includes(location.state?.returnTo)
     ? location.state.returnTo
     : '/inicio';
 

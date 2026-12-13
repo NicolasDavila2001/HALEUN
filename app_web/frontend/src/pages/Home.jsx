@@ -13,7 +13,7 @@ const studentOptions = [
     color: 'green',
   },
   {
-    path: '/conversacion',
+    path: '/categorias',
     chooseModelFirst: true,
     title: 'home.conversationTitle',
     description: 'home.conversationDesc',

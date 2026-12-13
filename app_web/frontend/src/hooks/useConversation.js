@@ -1,9 +1,21 @@
-import { useState, useRef, useEffect } from 'react';
-import { conversationTurnApi } from '../services/api';
+import { useEffect, useRef, useState } from 'react';
+import {
+  conversationTurnApi,
+  finishConversationApi,
+  startConversationApi,
+} from '../services/api';
 
-export function useConversation() {
+export function useConversation({
+  mode,
+  lessonId,
+  interestCategoryId,
+  language = 'en',
+} = {}) {
   const [status, setStatus] = useState('idle');
   const [history, setHistory] = useState([]);
+  const [session, setSession] = useState(null);
+  const [finishedResult, setFinishedResult] = useState(null);
+  const [finishing, setFinishing] = useState(false);
   const [learnerText, setLearnerText] = useState('');
   const [tutorText, setTutorText] = useState('');
   const [error, setError] = useState(null);
@@ -12,6 +24,7 @@ export function useConversation() {
   const streamRef = useRef(null);
   const chunksRef = useRef([]);
   const playerRef = useRef(null);
+  const sessionIdRef = useRef(null);
 
   function releaseMicrophone() {
     streamRef.current?.getTracks().forEach(
@@ -32,13 +45,44 @@ export function useConversation() {
     };
   }, []);
 
+  async function ensureSession() {
+    if (sessionIdRef.current) {
+      return sessionIdRef.current;
+    }
+
+    if (!mode) {
+      throw new Error('No se indicó el modo de conversación.');
+    }
+
+    if (mode === 'lesson' && !lessonId) {
+      throw new Error('Selecciona una lección antes de conversar.');
+    }
+
+    if (mode === 'free' && !interestCategoryId) {
+      throw new Error('Selecciona una categoría antes de conversar.');
+    }
+
+    const started = await startConversationApi({
+      mode,
+      lessonId,
+      interestCategoryId,
+    });
+
+    sessionIdRef.current = started.session_id;
+    setSession(started);
+    return started.session_id;
+  }
+
   async function processAudio(audio) {
     setStatus('processing');
+    setError(null);
 
     try {
+      const sessionId = await ensureSession();
       const result = await conversationTurnApi(
+        sessionId,
         audio,
-        history
+        language,
       );
 
       setLearnerText(result.learner_text);
@@ -143,12 +187,40 @@ export function useConversation() {
     }
   }
 
+  async function finishConversation() {
+    if (!sessionIdRef.current || status === 'finished') {
+      return null;
+    }
+
+    playerRef.current?.pause();
+    setError(null);
+    setFinishing(true);
+
+    try {
+      const result = await finishConversationApi(sessionIdRef.current);
+      setSession(result);
+      setFinishedResult(result);
+      setStatus('finished');
+      return result;
+    } catch (err) {
+      setError(err.message);
+      setStatus('idle');
+      return null;
+    } finally {
+      setFinishing(false);
+    }
+  }
+
   return {
     status,
     history,
+    session,
+    finishedResult,
+    finishing,
     learnerText,
     tutorText,
     error,
     toggleRecording,
+    finishConversation,
   };
 }

@@ -16,11 +16,15 @@ from .models import (
     DiagnosticExam,
     DiagnosticExamResult,
     Exam,
+    FreeSession,
     GrammarTopic,
+    InterestCategory,
+    InterestCategoryVocabulary,
     Learner,
     Lesson,
     Level,
     Option,
+    PracticeSession,
     Question,
     RoleplayScenario,
     Topic,
@@ -273,13 +277,10 @@ class StartLowestLevelSerializer(serializers.Serializer):
 
 class ConversationTurnSerializer(serializers.Serializer):
 
+    session_id = serializers.IntegerField(min_value=1)
+
     audio = serializers.FileField(
         allow_empty_file=False
-    )
-
-    history = serializers.JSONField(
-        required=False,
-        default=list
     )
 
     language = serializers.ChoiceField(
@@ -296,28 +297,6 @@ class ConversationTurnSerializer(serializers.Serializer):
             )
 
         return audio
-
-    def validate_history(self, history):
-        if not isinstance(history, list):
-            raise serializers.ValidationError(
-                "History must be a list"
-            )
-
-        for message in history:
-            if (
-                not isinstance(message, dict)
-                or message.get("role") not in (
-                    "user", "assistant"
-                )
-                or not isinstance(
-                    message.get("content"), str
-                )
-            ):
-                raise serializers.ValidationError(
-                    "Invalid history message"
-                )
-
-        return history
 
 
 class UnitSummarySerializer(serializers.ModelSerializer):
@@ -603,3 +582,150 @@ class AdvancementSerializer(serializers.ModelSerializer):
             'feedback',
             'completed_at',
         ]
+
+
+class ConversationStartSerializer(serializers.Serializer):
+    MODE_LESSON = 'lesson'
+    MODE_FREE = 'free'
+    MODE_CHOICES = (
+        (MODE_LESSON, 'Lesson'),
+        (MODE_FREE, 'Free conversation'),
+    )
+
+    mode = serializers.ChoiceField(choices=MODE_CHOICES)
+    lesson_id = serializers.IntegerField(required=False, min_value=1)
+    interest_category_id = serializers.IntegerField(required=False, min_value=1)
+
+    def validate(self, attrs):
+        mode = attrs['mode']
+
+        if mode == self.MODE_LESSON:
+            if attrs.get('lesson_id') is None:
+                raise serializers.ValidationError(
+                    {'lesson_id': 'La lección es obligatoria.'}
+                )
+        elif attrs.get('interest_category_id') is None:
+            raise serializers.ValidationError(
+                {'interest_category_id': 'La categoría es obligatoria.'}
+            )
+
+        return attrs
+
+
+class InterestCategorySerializer(serializers.ModelSerializer):
+    language_code = serializers.CharField(source='language.code', read_only=True)
+    target_vocabulary = serializers.SerializerMethodField()
+
+    class Meta:
+        model = InterestCategory
+        fields = ['id', 'name', 'description', 'language_code', 'target_vocabulary']
+
+    def get_target_vocabulary(self, obj: InterestCategory):
+        learner = self.context.get('learner')
+        level = learner.level if learner is not None else None
+        if level is None:
+            return []
+
+        mappings = (
+            InterestCategoryVocabulary.objects.filter(
+                interest_category=obj,
+                level=level,
+            )
+            .select_related('vocabulary_topic')
+            .order_by('vocabulary_topic__word')
+        )
+
+        return [
+            {
+                'id': mapping.vocabulary_topic_id,
+                'word': mapping.vocabulary_topic.word,
+                'definition': mapping.vocabulary_topic.definition,
+                'example_sentence': mapping.vocabulary_topic.example_sentence,
+            }
+            for mapping in mappings
+        ]
+
+
+class ConversationSessionSummarySerializer(serializers.Serializer):
+    session_id = serializers.IntegerField(source='pk')
+    mode = serializers.SerializerMethodField()
+    context = serializers.SerializerMethodField()
+    finished = serializers.BooleanField()
+    completed_at = serializers.DateTimeField(allow_null=True)
+    evaluation_score = serializers.FloatField(allow_null=True)
+    feedback = serializers.CharField()
+    lesson_completed = serializers.SerializerMethodField()
+    advancement_id = serializers.SerializerMethodField()
+
+    def _resolved(self, obj):
+        from .services.conversation_sessions import resolve_session
+
+        return resolve_session(obj)
+
+    def get_mode(self, obj) -> str:
+        resolved = self._resolved(obj)
+        if isinstance(resolved, PracticeSession):
+            return 'lesson'
+        if isinstance(resolved, FreeSession):
+            return 'free'
+        return 'unknown'
+
+    def get_context(self, obj):
+        resolved = self._resolved(obj)
+
+        if isinstance(resolved, PracticeSession):
+            lesson = resolved.lesson
+            level = lesson.unit.level
+            return {
+                'lesson_id': lesson.pk,
+                'title': lesson.title,
+                'lesson_type': lesson.lesson_type,
+                'learning_objective': lesson.learning_objective,
+                'unit': {
+                    'id': lesson.unit_id,
+                    'title': lesson.unit.title,
+                    'order_index': lesson.unit.order_index,
+                },
+                'level': {
+                    'id': level.pk,
+                    'code': level.code,
+                    'name': level.name,
+                },
+            }
+
+        if isinstance(resolved, FreeSession):
+            category = resolved.interest_category
+            level = resolved.learner.level
+            return {
+                'interest_category': {
+                    'id': category.pk,
+                    'name': category.name,
+                    'description': category.description,
+                },
+                'level': (
+                    {
+                        'id': level.pk,
+                        'code': level.code,
+                        'name': level.name,
+                    }
+                    if level is not None
+                    else None
+                ),
+                'target_vocabulary': InterestCategorySerializer(
+                    category,
+                    context={'learner': resolved.learner},
+                ).data['target_vocabulary'],
+            }
+
+        return {}
+
+    def get_lesson_completed(self, obj) -> bool:
+        resolved = self._resolved(obj)
+        return (
+            isinstance(resolved, PracticeSession)
+            and self.context.get('advancement') is not None
+        )
+
+    def get_advancement_id(self, obj):
+        advancement = self.context.get('advancement')
+        return advancement.pk if advancement is not None else None

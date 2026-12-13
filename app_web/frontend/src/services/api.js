@@ -176,11 +176,37 @@ export function startLowestLevelApi(language_code = 'en') {
   });
 }
 
-export function conversationTurnApi(
-  audio,
-  history = [],
-  language = 'en'
-) {
+export function getLessonsApi({ unit, type, status } = {}) {
+  const params = new URLSearchParams();
+  if (unit) params.set('unit', unit);
+  if (type) params.set('type', type);
+  if (status) params.set('status', status);
+  const query = params.toString();
+  return apiRequest(`/lessons/${query ? `?${query}` : ''}`, { method: 'GET' });
+}
+
+export function getLessonApi(lessonId) {
+  return apiRequest(`/lessons/${lessonId}/`, { method: 'GET' });
+}
+
+export function completeLessonApi(lessonId, payload) {
+  return apiRequest(`/lessons/${lessonId}/complete/`, {
+    method: 'POST',
+    body: payload,
+  });
+}
+
+export function startConversationApi({ mode, lessonId, interestCategoryId }) {
+  const body = { mode };
+  if (mode === 'lesson') {
+    body.lesson_id = lessonId;
+  } else {
+    body.interest_category_id = interestCategoryId;
+  }
+  return apiRequest('/conversation/start/', { method: 'POST', body });
+}
+
+export function conversationTurnApi(sessionId, audio, language = 'en') {
   const formData = new FormData();
 
   const extension = audio.type.includes('mp4')
@@ -189,12 +215,23 @@ export function conversationTurnApi(
       ? 'ogg'
       : 'webm';
 
+  formData.append('session_id', String(sessionId));
   formData.append('audio', audio, `learner.${extension}`);
-  formData.append('history', JSON.stringify(history));
   formData.append('language', language);
 
   return apiRequest('/conversation/turn/', {
     method: 'POST',
     body: formData,
   });
+}
+
+export function finishConversationApi(sessionId) {
+  return apiRequest(`/conversation/${sessionId}/finish/`, {
+    method: 'POST',
+    body: {},
+  });
+}
+
+export function getInterestCategoriesApi() {
+  return apiRequest('/interest-categories/', { method: 'GET' });
 }
