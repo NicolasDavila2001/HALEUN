@@ -92,7 +92,7 @@ export default function Onboarding() {
               </div>
               <button
                 type="button"
-                onClick={() => navigate('/examen')}
+                onClick={() => navigate('/examen?type=diagnostic')}
                 className="mt-4 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-unal-navy px-4 py-2.5 text-sm font-bold text-white shadow-sm transition-all hover:bg-unal-navy-dark"
               >
                 <span>{t('onboarding.diagnosticCta')}</span>

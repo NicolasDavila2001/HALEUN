@@ -235,3 +235,22 @@ export function finishConversationApi(sessionId) {
 export function getInterestCategoriesApi() {
   return apiRequest('/interest-categories/', { method: 'GET' });
 }
+
+export function getExamsApi() {
+  return apiRequest('/exams/', { method: 'GET' });
+}
+
+export function getExamApi(examId) {
+  return apiRequest(`/exams/${examId}/`, { method: 'GET' });
+}
+
+export function submitExamApi(examId, answers) {
+  return apiRequest(`/exams/${examId}/submit/`, {
+    method: 'POST',
+    body: { answers },
+  });
+}
+
+export function getExamResultsApi() {
+  return apiRequest('/exams/results/', { method: 'GET' });
+}
