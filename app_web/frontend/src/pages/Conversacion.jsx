@@ -1,6 +1,6 @@
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useConversation } from '../hooks/useConversation';
-import NachoHabla from '../assets/Nacho_Habla.png';
+import AvatarBuho from '../components/AvatarBuho';
 
 const statusLabels = {
   idle: 'Listo para hablar',
@@ -78,10 +78,10 @@ export default function Conversacion() {
 
       <section className="mx-auto grid min-h-0 w-full max-w-6xl flex-1 grid-cols-1 items-center gap-3 md:grid-cols-2 md:gap-6">
         <div className="flex min-h-[160px] items-center justify-center md:min-h-0">
-          <img
-            alt="Mascota búho de HALEUN"
-            className="h-[min(40vh,380px)] w-full max-w-[340px] object-contain drop-shadow-sm md:h-[min(64vh,520px)] md:max-w-[440px]"
-            src={NachoHabla}
+          <AvatarBuho
+            estaGenerandoTexto={status === 'speaking'}
+            estaEscuchandoUsuario={status === 'recording' || status === 'processing'}
+            className="h-[min(40vh,380px)] w-full max-w-[340px] md:h-[min(64vh,520px)] md:max-w-[440px]"
           />
         </div>
 

@@ -34,3 +34,10 @@ HALEUN is an initiative focused on supporting language learning within the unive
   <strong>HALEUN</strong><br>
   Language Learning Tool of the National University
 </p>
+
+
+## Comandos Para correr app
+ '''
+ docker compose up --build
+ 
+ '''
