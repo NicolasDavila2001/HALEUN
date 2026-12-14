@@ -111,6 +111,7 @@ export async function apiRequest(path, { method = 'GET', body, auth = true, retr
   const response = await fetch(`${API_BASE_URL}${path}`, {
     method,
     headers,
+    credentials: 'include',
     body: isFormData ? body : body !== undefined ? JSON.stringify(body) : undefined,
   });
 
@@ -158,6 +159,13 @@ export function logoutApi(refresh) {
     body: { refresh },
     auth: true,
     retry: false,
+  });
+}
+
+export function createAdminSessionApi() {
+  return apiRequest('/auth/admin-session/', {
+    method: 'POST',
+    body: {},
   });
 }
 
@@ -253,4 +261,38 @@ export function submitExamApi(examId, answers) {
 
 export function getExamResultsApi() {
   return apiRequest('/exams/results/', { method: 'GET' });
+}
+
+export function getSpeechStatusApi() {
+  return apiRequest('/admin/speech/status/');
+}
+
+export function getSpeechConfigurationApi() {
+  return apiRequest('/admin/speech/configuration/');
+}
+
+export function updateSpeechConfigurationApi(configuration) {
+  return apiRequest('/admin/speech/configuration/', {
+    method: 'PUT',
+    body: configuration,
+  });
+}
+
+export function getSpeechModelsApi() {
+  return apiRequest('/admin/speech/models/');
+}
+
+export function getSpeechCapabilitiesApi() {
+  return apiRequest('/admin/speech/capabilities/');
+}
+
+export function downloadSpeechModelsApi(models) {
+  return apiRequest('/admin/speech/models/', {
+    method: 'POST',
+    body: { models },
+  });
+}
+
+export function getSpeechDownloadStatusApi(jobId) {
+  return apiRequest(`/admin/speech/downloads/${jobId}/`);
 }

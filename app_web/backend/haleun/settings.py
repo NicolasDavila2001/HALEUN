@@ -195,18 +195,18 @@ TIME_ZONE = 'America/Bogota'
 USE_I18N = True
 USE_TZ = True
 
-STATIC_URL = 'static/'
+STATIC_URL = '/static/'
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 # Speech Service configuration
 
 SPEECH_SERVICE_URL = os.getenv("SPEECH_SERVICE_URL", "")
 SPEECH_API_KEY = os.getenv("SPEECH_API_KEY", "")
-SPEECH_SERVICE_TIMEOUT = int(os.getenv("SPEECH_SERVICE_TIMEOUT", "60"))
+SPEECH_SERVICE_TIMEOUT = int(os.getenv("SPEECH_SERVICE_TIMEOUT", "120"))
 
 # LLM Service configuration
 
 LLM_BASE_URL = os.getenv("LLM_BASE_URL", "")
 LLM_MODEL = os.getenv("LLM_MODEL", "")
 LLM_API_KEY = os.getenv("LLM_API_KEY", "")
-LLM_TIMEOUT = int(os.getenv("LLM_TIMEOUT", "60"))
+LLM_TIMEOUT = int(os.getenv("LLM_TIMEOUT", "120"))

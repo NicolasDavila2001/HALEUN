@@ -4,9 +4,10 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.views import TokenObtainPairView
+from django.contrib.auth import login
 
 from .models import Level
-from .permissions import IsLearner, IsNotRestricted
+from .permissions import IsAdministrator, IsLearner, IsNotRestricted
 from .serializers import (
     HaleunTokenObtainPairSerializer,
     LogoutSerializer,
@@ -65,6 +66,20 @@ class LogoutView(APIView):
         serializer.is_valid(raise_exception=True)
         serializer.save()
         return Response({'detail': 'Sesión cerrada correctamente.'}, status=status.HTTP_200_OK)
+
+
+class AdminSessionView(APIView):
+    """Bridge the JWT-authenticated admin into Django admin session auth."""
+
+    permission_classes = [IsAdministrator]
+
+    def post(self, request):
+        user = request.user
+        if not user.is_staff:
+            user.is_staff = True
+            user.save(update_fields=['is_staff'])
+        login(request, user, backend='django.contrib.auth.backends.ModelBackend')
+        return Response({'detail': 'Sesión administrativa iniciada.'}, status=status.HTTP_200_OK)
 
 
 class MeView(APIView):

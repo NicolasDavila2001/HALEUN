@@ -1,6 +1,7 @@
 from django.urls import path
 
 from .views import (
+    AdminSessionView,
     HealthCheckView,
     LogoutView,
     MeView,
@@ -24,11 +25,19 @@ from .views_lessons import (
     LessonDetailView,
     LessonListView,
 )
+from .views_speech import (
+    SpeechCapabilitiesView,
+    SpeechConfigurationView,
+    SpeechDownloadStatusView,
+    SpeechModelsView,
+    SpeechServiceView,
+)
 
 urlpatterns = [
     path('health/', HealthCheckView.as_view(), name='health-check'),
     path('auth/register/', RegisterView.as_view(), name='auth-register'),
     path('auth/logout/', LogoutView.as_view(), name='auth-logout'),
+    path('auth/admin-session/', AdminSessionView.as_view(), name='auth-admin-session'),
     path('auth/me/', MeView.as_view(), name='auth-me'),
     path('onboarding/start-lowest/', StartLowestLevelView.as_view(), name='onboarding-start-lowest'),
     path('conversation/start/', ConversationStartView.as_view(), name='conversation-start'),
@@ -42,4 +51,9 @@ urlpatterns = [
     path('exams/results/', ExamResultsView.as_view(), name='exam-results'),
     path('exams/<int:pk>/', ExamDetailView.as_view(), name='exam-detail'),
     path('exams/<int:pk>/submit/', ExamSubmitView.as_view(), name='exam-submit'),
+    path('admin/speech/status/', SpeechServiceView.as_view(), name='speech-status'),
+    path('admin/speech/configuration/', SpeechConfigurationView.as_view(), name='speech-configuration'),
+    path('admin/speech/models/', SpeechModelsView.as_view(), name='speech-models'),
+    path('admin/speech/capabilities/', SpeechCapabilitiesView.as_view(), name='speech-capabilities'),
+    path('admin/speech/downloads/<str:job_id>/', SpeechDownloadStatusView.as_view(), name='speech-download-status'),
 ]

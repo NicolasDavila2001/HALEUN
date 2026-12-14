@@ -12,6 +12,7 @@ import Login from './pages/Login';
 import Modelos from './pages/Modelos';
 import Register from './pages/Register';
 import Onboarding from './pages/Onboarding';
+import SpeechService from './pages/SpeechService';
 function App() {
   return (
     <I18nProvider>
@@ -28,6 +29,14 @@ function App() {
               <Route path="/conversacion" element={<Conversacion />} />
               <Route path="/examen" element={<Examen />} />
               <Route path="/onboarding" element={<Onboarding />} />
+              <Route
+                path="/administracion/speech"
+                element={(
+                  <ProtectedRoute allowedRoles={['administrator']} requireOnboarded={false}>
+                    <SpeechService />
+                  </ProtectedRoute>
+                )}
+              />
             </Route>
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>

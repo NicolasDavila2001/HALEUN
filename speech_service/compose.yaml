@@ -12,6 +12,7 @@ services:
     volumes:
       - ./app:/app/app:z
       - model-cache:/models
+      - speech-config:/config
 
     restart: unless-stopped
 
@@ -36,3 +37,4 @@ services:
 
 volumes:
   model-cache:
+  speech-config:

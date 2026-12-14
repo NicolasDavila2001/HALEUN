@@ -2,6 +2,7 @@ import { useNavigate } from 'react-router-dom';
 import nachoHome from '../assets/Nacho_Menu.png';
 import { useAuth } from '../context/AuthContext';
 import { useI18n } from '../context/I18nContext';
+import { createAdminSessionApi } from '../services/api';
 
 const studentOptions = [
   {
@@ -58,9 +59,14 @@ const adminOptions = [
     icon: 'quiz',
     color: 'green',
   },
+  {
+    path: '/administracion/speech',
+    title: 'home.adminSpeechTitle',
+    description: 'home.adminSpeechDesc',
+    icon: 'record_voice_over',
+    color: 'maroon',
+  },
 ];
-
-const backendBaseUrl = (import.meta.env.VITE_API_URL || 'http://localhost:8000/api').replace(/\/api\/?$/, '');
 
 const optionColors = {
   green: {
@@ -115,8 +121,12 @@ export default function Home() {
                   className={`group relative flex ${isAdministrator ? 'min-h-[96px]' : 'min-h-[132px]'} flex-1 items-center gap-5 overflow-hidden rounded-2xl border-2 border-transparent bg-white p-5 text-left shadow-sm transition-all duration-200 hover:bg-slate-50/80 hover:shadow-md sm:p-6 ${colors.card}`}
                   type="button"
                   onClick={() => {
-                    if (isAdministrator) {
-                      window.location.assign(`${backendBaseUrl}${option.adminPath}`);
+                    if (isAdministrator && option.adminPath) {
+                      createAdminSessionApi()
+                        .then(() => window.location.assign(option.adminPath))
+                        .catch(() => {
+                          // Keep the HALEUN JWT session if the bridge fails.
+                        });
                       return;
                     }
                     navigate(

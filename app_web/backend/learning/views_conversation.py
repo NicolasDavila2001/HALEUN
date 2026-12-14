@@ -122,8 +122,9 @@ class ConversationTurnView(APIView):
                 status=status.HTTP_400_BAD_REQUEST,
             )
         except requests.exceptions.Timeout:
+            logger.exception('Conversation inference timed out')
             return Response(
-                {'detail': 'Inference service timed out'},
+                {'detail': 'Inference service timed out during STT, LLM, or TTS'},
                 status=status.HTTP_504_GATEWAY_TIMEOUT,
             )
         except (requests.exceptions.RequestException, RuntimeError):

@@ -1,6 +1,7 @@
 
 import logging
 import json
+import time
 
 from .clients import get_llm_client, get_speech_client
 
@@ -34,10 +35,15 @@ class ConversationService:
         language: str = "en"
     ) -> dict:
 
-        # Speech-to-Text
+        started_at = time.perf_counter()
+        logger.info("Conversation turn: starting STT")
         transcription = self.speech.transcribe(
             audio,
             language="auto"
+        )
+        logger.info(
+            "Conversation turn: STT completed in %.2fs",
+            time.perf_counter() - started_at,
         )
 
         learner_text = transcription["text"].strip()
@@ -45,11 +51,16 @@ class ConversationService:
         if not learner_text:
             raise ValueError("No speech detected")
 
-        # Generate tutor response
+        llm_started_at = time.perf_counter()
+        logger.info("Conversation turn: starting LLM")
         raw_response = self.llm.generate_response(
             text=learner_text,
             system_instruction=system_instruction,
             history=history
+        )
+        logger.info(
+            "Conversation turn: LLM completed in %.2fs",
+            time.perf_counter() - llm_started_at,
         )
 
         # Deserialize and validate structured response
@@ -101,9 +112,14 @@ class ConversationService:
                 "LLM returned an invalid structured response"
             ) from error
 
-        # Multilingual Text-to-Speech
+        tts_started_at = time.perf_counter()
+        logger.info("Conversation turn: starting TTS")
         tutor_audio = self.speech.synthesize_multilingual(
             segments=segments
+        )
+        logger.info(
+            "Conversation turn: TTS completed in %.2fs",
+            time.perf_counter() - tts_started_at,
         )
 
         return {

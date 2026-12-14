@@ -97,6 +97,8 @@ export const translations = {
       adminLevelsDesc: 'Configura idiomas y niveles MCER.',
       adminExamsTitle: 'Exámenes',
       adminExamsDesc: 'Administra exámenes diagnósticos y preguntas.',
+      adminSpeechTitle: 'Speech service',
+      adminSpeechDesc: 'Configura modelos STT y monitorea el servicio de voz.',
     },
   },
   en: {
@@ -197,6 +199,8 @@ export const translations = {
       adminLevelsDesc: 'Configure languages and CEFR levels.',
       adminExamsTitle: 'Exams',
       adminExamsDesc: 'Manage placement exams and questions.',
+      adminSpeechTitle: 'Speech service',
+      adminSpeechDesc: 'Configure STT models and monitor the voice service.',
     },
   },
 };

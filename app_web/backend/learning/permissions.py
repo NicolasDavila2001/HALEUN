@@ -41,3 +41,10 @@ class CanModerateUsers(IsAdministrator):
 
     def has_permission(self, request, view):
         return super().has_permission(request, view) and request.user.administrator.can_moderate_users
+
+
+class CanManageSpeechService(IsAdministrator):
+    """Allow administrators to inspect and configure the speech service."""
+
+    def has_permission(self, request, view):
+        return super().has_permission(request, view)

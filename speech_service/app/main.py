@@ -1,4 +1,5 @@
 import logging
+import os
 
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -24,6 +25,7 @@ from fastapi.responses import Response
 from app.stt import SpeechToText, ModelNotActiveError
 from app.tts import TextToSpeech
 from app.model_manager import ModelManager
+from app.config_store import ConfigStore, ConfigurationError
 from threading import Lock
 from uuid import uuid4
 
@@ -43,6 +45,7 @@ async def lifespan(app: FastAPI):
     logger.info("Initializing Speech Service...")
 
     app.state.model_manager = ModelManager()
+    app.state.config_store = ConfigStore()
 
     app.state.stt = SpeechToText(
         app.state.model_manager
@@ -55,12 +58,25 @@ async def lifespan(app: FastAPI):
     app.state.download_lock = Lock()
 
     logger.info("Speech Service ready")
+    try:
+        configuration = app.state.config_store.read()
+        os.environ["TTS_MODEL"] = configuration["tts"]["model"]
+        os.environ["TTS_DEVICE"] = configuration["tts"]["device"]
+        if configuration["stt"]["model"]:
+            app.state.stt.activate_model(
+                configuration["stt"]["model"],
+                configuration["stt"]["device"],
+            )
+            logger.info("Persisted STT configuration applied")
+    except Exception:
+        logger.exception("Could not apply persisted STT configuration")
 
     yield
 
     del app.state.stt
     del app.state.tts
     del app.state.model_manager
+    del app.state.config_store
 
 
 app = FastAPI(
@@ -86,6 +102,63 @@ def playground():
 @app.get("/health")
 def health():
     return {"status": "ok"}
+
+
+@app.get("/v1/status")
+def service_status(request: Request, _=Depends(verify_api_key)):
+    configuration = request.app.state.config_store.read()
+    stt = request.app.state.stt.get_configuration()
+    tts = request.app.state.tts
+    return {
+        "status": "ok",
+        "configuration": configuration,
+        "stt": stt,
+        "tts": {
+            "ready": tts is not None,
+            "model": getattr(tts, "model_name", None),
+            "device": getattr(tts, "device", None),
+        },
+    }
+
+
+@app.get("/v1/configuration")
+def get_configuration(request: Request, _=Depends(verify_api_key)):
+    return request.app.state.config_store.read()
+
+
+class SpeechConfigurationRequest(BaseModel):
+    stt: dict
+    tts: dict
+
+
+@app.put("/v1/configuration")
+def update_configuration(
+    request: Request,
+    payload: SpeechConfigurationRequest,
+    _=Depends(verify_api_key),
+):
+    try:
+        requested = payload.model_dump()
+        configuration = request.app.state.config_store.validate(requested)
+        stt_config = configuration["stt"]
+        if request.app.state.model_manager.get_local_path(stt_config["model"]) is None:
+            raise ConfigurationError(
+                f"Model is not downloaded: {stt_config['model']}"
+            )
+        active = request.app.state.stt.activate_model(
+            model_name=stt_config["model"],
+            device=stt_config["device"],
+        )
+        request.app.state.config_store.write(configuration)
+        return {
+            "configuration": configuration,
+            "applied": {"stt": active, "tts_restart_required": True},
+        }
+    except (ConfigurationError, ValueError) as error:
+        raise HTTPException(status_code=400, detail=str(error))
+    except Exception:
+        logger.exception("Speech configuration update failed")
+        raise HTTPException(status_code=502, detail="Unable to apply speech configuration")
 
 
 @app.get("/auth-check")
