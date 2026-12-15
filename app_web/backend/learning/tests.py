@@ -19,6 +19,7 @@ from .models import (
     GrammarLesson,
     InterestCategory,
     InterestCategoryVocabulary,
+    Lesson,
     Language,
     Learner,
     LearnerTurn,
@@ -380,7 +381,10 @@ class HaleunSchemaAndSeedTests(TestCase):
         self.assertFalse(old_log.can_rollback)
 
     def test_ai_connection_hybrid_defaults(self):
-        provider = AIProvider.objects.create(name="Google Gemini", slug="google-gemini")
+        provider, _ = AIProvider.objects.get_or_create(
+            name="Google Gemini",
+            slug="google-gemini",
+        )
         conn = AIConnection.objects.create(provider=provider, learner=self.learner)
         self.assertEqual(conn.available_tokens, 50000)
         self.assertFalse(conn.has_custom_api_key)
@@ -390,8 +394,11 @@ class HaleunSchemaAndSeedTests(TestCase):
         call_command("seed_haleun")
         self.assertEqual(Level.objects.filter(language__code="en").count(), 4)
         self.assertEqual(InterestCategory.objects.count(), 3)
-        self.assertEqual(Option.objects.count(), 8)
-        self.assertEqual(Option.objects.filter(correct=True).count(), 2)
+        self.assertEqual(Unit.objects.count(), 12)
+        self.assertEqual(Lesson.objects.count(), 36)
+        self.assertEqual(UnitExam.objects.count(), 12)
+        self.assertEqual(Option.objects.count(), 52)
+        self.assertEqual(Option.objects.filter(correct=True).count(), 13)
         self.assertTrue(
             AIProvider.objects.filter(slug="google-gemini", is_active=True).exists()
         )
