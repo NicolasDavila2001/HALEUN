@@ -60,6 +60,8 @@ ALLOWED_HOSTS = _env_list('DJANGO_ALLOWED_HOSTS', ["localhost",
     "127.0.0.1",
     "backend",
     "melon-workstation.tailed390f.ts.net",])
+if "melon-gpu.tailed390f.ts.net" not in ALLOWED_HOSTS:
+    ALLOWED_HOSTS.append("melon-gpu.tailed390f.ts.net")
 
 
 INSTALLED_APPS = [
@@ -161,9 +163,26 @@ SIMPLE_JWT = {
 
 CORS_ALLOWED_ORIGINS = _env_list(
     'CORS_ALLOWED_ORIGINS',
-    ['http://localhost:5173', 'http://127.0.0.1:5173', "http://localhost:5174","https://melon-workstation.tailed390f.ts.net",],
+    [
+        'http://localhost:5173',
+        'http://127.0.0.1:5173',
+        'http://localhost:5174',
+        'https://melon-workstation.tailed390f.ts.net',
+        'https://melon-gpu.tailed390f.ts.net',
+    ],
 )
 CORS_ALLOW_CREDENTIALS = True
+
+CSRF_TRUSTED_ORIGINS = _env_list(
+    'CSRF_TRUSTED_ORIGINS',
+    [
+        'http://localhost:5173',
+        'http://127.0.0.1:5173',
+        'http://localhost:5174',
+        'https://melon-workstation.tailed390f.ts.net',
+        'https://melon-gpu.tailed390f.ts.net',
+    ],
+)
 
 
 # AI Provider & Token Quota (ADR-04 Hybrid + ADR-06 Google Gemini)
