@@ -5,6 +5,7 @@ import AvatarBuho from '../components/AvatarBuho';
 
 const statusLabels = {
   idle: 'Listo para hablar',
+  requesting: 'Solicitando acceso al micrófono...',
   recording: 'Grabando...',
   processing: 'Procesando...',
   speaking: 'El tutor está hablando',
@@ -41,7 +42,7 @@ export default function Conversacion() {
   const backPath = mode === 'lesson' ? '/lecciones' : '/categorias';
   const backLabel = mode === 'lesson' ? 'Volver a lecciones' : 'Volver a categorías';
   const isFinished = status === 'finished';
-  const busy = status === 'processing' || status === 'speaking';
+  const busy = status === 'requesting' || status === 'processing' || status === 'speaking';
   const chatEndRef = useRef(null);
   const title =
     session?.context?.title ||
