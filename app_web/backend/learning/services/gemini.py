@@ -111,6 +111,35 @@ class GeminiAdapter:
         audio, sample_rate = self._extract_audio(response)
         return self._pcm_to_wav(audio, sample_rate=sample_rate)
 
+    def synthesize_multilingual(self, segments, speed=1.0):
+        """Synthesize language-separated segments and combine them into one WAV."""
+        chunks = []
+        sample_rate = DEFAULT_SAMPLE_RATE
+
+        for segment in segments:
+            wav_bytes = self.synthesize(
+                text=segment["text"],
+                language=segment["language"],
+                speed=speed,
+            )
+            with wave.open(io.BytesIO(wav_bytes), "rb") as reader:
+                if reader.getnchannels() != 1 or reader.getsampwidth() != 2:
+                    raise GeminiAdapterError("Gemini returned an incompatible audio format")
+                sample_rate = reader.getframerate()
+                chunks.append(reader.readframes(reader.getnframes()))
+
+        if not chunks:
+            raise GeminiAdapterError("No audio segments were generated")
+
+        silence = b"\x00\x00" * int(sample_rate * 0.15)
+        output = io.BytesIO()
+        with wave.open(output, "wb") as writer:
+            writer.setnchannels(1)
+            writer.setsampwidth(2)
+            writer.setframerate(sample_rate)
+            writer.writeframes(silence.join(chunks))
+        return output.getvalue()
+
     def _call(self, **kwargs):
         try:
             return self.client.models.generate_content(**kwargs)

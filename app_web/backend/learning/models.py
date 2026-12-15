@@ -687,6 +687,13 @@ class AIConnection(models.Model):
     learner = models.ForeignKey(
         Learner, on_delete=models.CASCADE, related_name="ai_connections"
     )
+    selected_model = models.ForeignKey(
+        "AIModel",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="selected_connections",
+    )
     available_tokens = models.IntegerField(default=50000)
     api_key_encrypted = models.TextField(blank=True, default="")
     is_selected = models.BooleanField(default=False)

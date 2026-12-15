@@ -227,14 +227,17 @@ class RegisterSerializer(serializers.Serializer):
             program=validated_data['program'],
             level=None,
         )
-        provider = (
-            AIProvider.objects.filter(slug='google-gemini', is_active=True).first()
-            or AIProvider.objects.filter(is_active=True).first()
+        from .services.ai_selection import get_default_model
+
+        default_model = get_default_model()
+        provider = default_model.provider if default_model else (
+            AIProvider.objects.filter(is_active=True).first()
         )
         if provider is not None:
             AIConnection.objects.create(
                 provider=provider,
                 learner=learner,
+                selected_model=default_model,
                 available_tokens=getattr(settings, 'DEFAULT_INITIAL_TOKENS', 50000),
                 is_selected=True,
             )

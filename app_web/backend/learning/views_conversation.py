@@ -107,7 +107,7 @@ class ConversationTurnView(APIView):
 
         instruction = build_conversation_prompt(resolved)
         history = session_history(resolved)
-        service = ConversationService()
+        service = ConversationService(learner=learner)
 
         try:
             result = service.process_turn(

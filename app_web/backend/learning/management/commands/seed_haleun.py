@@ -261,9 +261,9 @@ class Command(BaseCommand):
         )
 
         gemini_flash, _ = LLM.objects.get_or_create(
-            model_identifier='gemini-2.5-flash',
+            model_identifier='gemini-3.5-flash-lite',
             defaults={
-                'name': 'Gemini 2.5 Flash',
+                'name': 'Gemini 3.5 Flash Lite',
                 'provider': gemini_provider,
                 'release_year': 2025,
                 'is_active': True,

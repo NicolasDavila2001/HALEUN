@@ -13,7 +13,8 @@ class ConversationService:
     def __init__(
         self,
         speech_client=None,
-        llm_client=None
+        llm_client=None,
+        learner=None,
     ):
         self.speech = (
             speech_client
@@ -24,7 +25,7 @@ class ConversationService:
         self.llm = (
             llm_client
             if llm_client is not None
-            else get_llm_client()
+            else get_llm_client(learner=learner)
         )
 
     def process_turn(
