@@ -40,7 +40,7 @@ class ConversationService:
         logger.info("Conversation turn: starting STT")
         transcription = self.speech.transcribe(
             audio,
-            language="auto"
+            language=language,
         )
         logger.info(
             "Conversation turn: STT completed in %.2fs",
