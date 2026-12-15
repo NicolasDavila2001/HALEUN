@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useConversation } from '../hooks/useConversation';
 import AvatarBuho from '../components/AvatarBuho';
@@ -29,6 +30,7 @@ export default function Conversacion() {
     finishing,
     error,
     toggleRecording,
+    playTutorAudio,
     finishConversation,
   } = useConversation({
     mode,
@@ -40,6 +42,7 @@ export default function Conversacion() {
   const backLabel = mode === 'lesson' ? 'Volver a lecciones' : 'Volver a categorías';
   const isFinished = status === 'finished';
   const busy = status === 'processing' || status === 'speaking';
+  const chatEndRef = useRef(null);
   const title =
     session?.context?.title ||
     state.lesson?.title ||
@@ -49,6 +52,13 @@ export default function Conversacion() {
     session?.context?.level?.code ||
     state.lesson?.level?.code ||
     '';
+
+  useEffect(() => {
+    chatEndRef.current?.scrollIntoView({
+      behavior: 'smooth',
+      block: 'end',
+    });
+  }, [history, status]);
   const vocabulary =
     session?.context?.target_vocabulary ||
     state.category?.target_vocabulary ||
@@ -190,11 +200,40 @@ export default function Conversacion() {
                             {isUser ? 'Tú' : 'Tutor'}
                           </p>
                           <p className="whitespace-pre-wrap">{message.content}</p>
+                          {!isUser && message.audioSrc && (
+                            <button
+                              type="button"
+                              onClick={() => playTutorAudio(message.audioSrc)}
+                              disabled={status === 'processing'}
+                              aria-label="Reproducir respuesta del tutor"
+                              className="mt-2 inline-flex items-center gap-1 rounded-full border border-slate-300 bg-white/80 px-2.5 py-1 text-[11px] font-bold text-unal-navy transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-50"
+                            >
+                              <span className="material-symbols-outlined text-[15px]">
+                                volume_up
+                              </span>
+                              Escuchar
+                            </button>
+                          )}
                         </div>
                       </div>
                     );
                   })
                 )}
+                {status === 'processing' && (
+                  <div className="flex justify-start">
+                    <div className="rounded-2xl rounded-bl-md border border-slate-200 bg-slate-50 px-3 py-2.5 shadow-sm">
+                      <p className="mb-1 text-[10px] font-bold uppercase tracking-wide text-unal-green">
+                        Tutor
+                      </p>
+                      <div className="flex items-center gap-1" aria-label="El tutor está pensando">
+                        <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-unal-green" />
+                        <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-unal-green [animation-delay:150ms]" />
+                        <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-unal-green [animation-delay:300ms]" />
+                      </div>
+                    </div>
+                  </div>
+                )}
+                <div ref={chatEndRef} aria-hidden="true" />
               </div>
 
               <button

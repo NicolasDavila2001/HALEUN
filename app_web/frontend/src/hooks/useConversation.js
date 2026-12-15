@@ -86,6 +86,8 @@ export function useConversation({
       setLearnerText(result.learner_text);
       setTutorText(result.tutor_text);
 
+      const audioSrc = `data:audio/wav;base64,${result.tutor_audio}`;
+
       setHistory(previous => [
         ...previous,
         {
@@ -95,32 +97,36 @@ export function useConversation({
         {
           role: 'assistant',
           content: result.tutor_text,
+          audioSrc,
         },
       ]);
 
-      const player = new Audio(
-        `data:audio/wav;base64,${result.tutor_audio}`
-      );
-
-      playerRef.current = player;
-
-      player.onended = () => {
-        setStatus('idle');
-      };
-
-      player.onerror = () => {
-        setError('Audio playback failed');
-        setStatus('idle');
-      };
-
-      setStatus('speaking');
-
-      await player.play();
+      await playTutorAudio(audioSrc);
 
     } catch (err) {
       setError(err.message);
       setStatus('idle');
     }
+  }
+
+  async function playTutorAudio(audioSrc) {
+    if (!audioSrc) return;
+
+    playerRef.current?.pause();
+    const player = new Audio(audioSrc);
+    playerRef.current = player;
+
+    player.onended = () => {
+      setStatus('idle');
+    };
+
+    player.onerror = () => {
+      setError('Audio playback failed');
+      setStatus('idle');
+    };
+
+    setStatus('speaking');
+    await player.play();
   }
 
   async function startRecording() {
@@ -219,6 +225,7 @@ export function useConversation({
     tutorText,
     error,
     toggleRecording,
+    playTutorAudio,
     finishConversation,
   };
 }
