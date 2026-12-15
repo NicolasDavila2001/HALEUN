@@ -24,6 +24,49 @@ export function useConversation({
   const chunksRef = useRef([]);
   const playerRef = useRef(null);
   const sessionIdRef = useRef(null);
+  const processingRef = useRef(false);
+  const requestingMicrophoneRef = useRef(false);
+
+  function conversationErrorMessage(error) {
+    if (error?.name === 'NotAllowedError' || error?.name === 'SecurityError') {
+      return 'No se pudo acceder al micrófono. Revisa los permisos del navegador.';
+    }
+
+    if (error?.name === 'NotFoundError') {
+      return 'No se encontró un micrófono disponible.';
+    }
+
+    if (error?.status === 400) {
+      if (error.message?.includes('No speech detected')) {
+        return 'No se detectó voz. Intenta hablar un poco más cerca del micrófono.';
+      }
+      if (error.message?.includes('Only English and Spanish')) {
+        return 'Solo se admite audio en inglés o español.';
+      }
+      if (error.message?.includes('already finalizó')) {
+        return 'Esta conversación ya finalizó. Inicia una nueva para continuar.';
+      }
+      return error.message || 'El audio no pudo procesarse.';
+    }
+
+    if (error?.status === 413) {
+      return 'El audio es demasiado grande. Intenta una grabación más corta.';
+    }
+
+    if (error?.status === 502) {
+      return 'El servicio de IA no está disponible. Intenta nuevamente en unos segundos.';
+    }
+
+    if (error?.status === 504) {
+      return 'La respuesta tardó demasiado. Intenta nuevamente.';
+    }
+
+    if (error?.message === 'Audio playback failed') {
+      return 'La respuesta se generó, pero no se pudo reproducir el audio.';
+    }
+
+    return error?.message || 'No se pudo procesar la conversación.';
+  }
 
   function releaseMicrophone() {
     streamRef.current?.getTracks().forEach(
@@ -73,6 +116,8 @@ export function useConversation({
   }
 
   async function processAudio(audio) {
+    if (processingRef.current) return;
+    processingRef.current = true;
     setStatus('processing');
     setError(null);
 
@@ -104,8 +149,10 @@ export function useConversation({
       await playTutorAudio(audioSrc);
 
     } catch (err) {
-      setError(err.message);
+      setError(conversationErrorMessage(err));
       setStatus('idle');
+    } finally {
+      processingRef.current = false;
     }
   }
 
@@ -130,7 +177,11 @@ export function useConversation({
   }
 
   async function startRecording() {
+    if (requestingMicrophoneRef.current || status !== 'idle') return;
+
+    requestingMicrophoneRef.current = true;
     setError(null);
+    setStatus('requesting');
 
     try {
       const stream =
@@ -171,8 +222,10 @@ export function useConversation({
 
     } catch (err) {
       releaseMicrophone();
-      setError(err.message);
+      setError(conversationErrorMessage(err));
       setStatus('idle');
+    } finally {
+      requestingMicrophoneRef.current = false;
     }
   }
 
@@ -207,7 +260,7 @@ export function useConversation({
       setStatus('finished');
       return result;
     } catch (err) {
-      setError(err.message);
+      setError(conversationErrorMessage(err));
       setStatus('idle');
       return null;
     } finally {
