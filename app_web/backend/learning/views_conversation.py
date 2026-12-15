@@ -166,7 +166,20 @@ class ConversationFinishView(APIView):
                 status=status.HTTP_404_NOT_FOUND,
             )
 
-        resolved, advancement = finish_session(session)
+        try:
+            resolved, advancement = finish_session(session)
+        except requests.exceptions.Timeout:
+            logger.exception('Lesson evaluation timed out')
+            return Response(
+                {'detail': 'La evaluación tardó demasiado. Intenta nuevamente.'},
+                status=status.HTTP_504_GATEWAY_TIMEOUT,
+            )
+        except (requests.exceptions.RequestException, RuntimeError):
+            logger.exception('Lesson evaluation failed')
+            return Response(
+                {'detail': 'No fue posible evaluar la lección.'},
+                status=status.HTTP_502_BAD_GATEWAY,
+            )
         serializer = ConversationSessionSummarySerializer(
             resolved,
             context={'advancement': advancement},

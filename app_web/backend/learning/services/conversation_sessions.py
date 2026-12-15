@@ -1,4 +1,3 @@
-from django.conf import settings
 from django.utils import timezone
 
 from ..models import (
@@ -11,6 +10,7 @@ from ..models import (
     Session,
 )
 from .curriculum import can_access_lesson, complete_lesson
+from .lesson_evaluation import evaluate_lesson_session
 
 
 def start_lesson_session(learner, lesson) -> PracticeSession:
@@ -112,8 +112,9 @@ def finish_session(session):
         if resolved.finished:
             return resolved, existing
 
-        score = float(getattr(settings, 'LESSON_PASSING_SCORE', 70))
-        feedback = resolved.feedback or ''
+        evaluation = evaluate_lesson_session(resolved)
+        score = evaluation['score']
+        feedback = evaluation['feedback']
         advancement = complete_lesson(
             resolved.learner,
             resolved.lesson,

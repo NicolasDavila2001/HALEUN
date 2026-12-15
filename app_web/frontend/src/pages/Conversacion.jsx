@@ -148,9 +148,16 @@ export default function Conversacion() {
                   : 'Conversación finalizada'}
               </h2>
               {finishedResult?.lesson_completed && (
-                <p className="mt-1 text-sm text-emerald-800">
-                  Puntaje registrado: {finishedResult.evaluation_score}
-                </p>
+                <>
+                  <p className="mt-1 text-sm text-emerald-800">
+                    Puntaje registrado: {finishedResult.evaluation_score}
+                  </p>
+                  {finishedResult.feedback && (
+                    <p className="mx-auto mt-3 max-w-lg rounded-xl bg-white/70 p-3 text-sm text-emerald-900">
+                      {finishedResult.feedback}
+                    </p>
+                  )}
+                </>
               )}
               <div className="mt-4 flex flex-col justify-center gap-2 sm:flex-row">
                 <button
