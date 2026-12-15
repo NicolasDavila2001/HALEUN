@@ -308,3 +308,10 @@ class QuestionAdmin(admin.ModelAdmin):
     list_filter = ('exam',)
     search_fields = ('question_text',)
     ordering = ('exam', 'order_index')
+
+@admin.register(RoleplayScenario)
+class RoleplayScenarioAdmin(AdminOwnedAdmin):
+    owner_field = 'admin'
+    list_display = ('scenario_title', 'character_role', 'roleplay_context')
+    readonly_fields = ('created_at',)
+
