@@ -263,6 +263,17 @@ export function getExamResultsApi() {
   return apiRequest('/exams/results/', { method: 'GET' });
 }
 
+export function getAIModelsApi() {
+  return apiRequest('/ai/models/');
+}
+
+export function selectAIModelApi(modelId) {
+  return apiRequest('/ai/models/', {
+    method: 'PATCH',
+    body: { model_id: modelId },
+  });
+}
+
 export function getSpeechStatusApi() {
   return apiRequest('/admin/speech/status/');
 }
