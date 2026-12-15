@@ -169,6 +169,11 @@ export function createAdminSessionApi() {
   });
 }
 
+export function adminCrudApi(resource, { method = 'GET', id, body } = {}) {
+  const path = `/admin/data/${resource}/${id ? `${id}/` : ''}`;
+  return apiRequest(path, { method, body });
+}
+
 export function getMeApi() {
   return apiRequest('/auth/me/', { method: 'GET' });
 }

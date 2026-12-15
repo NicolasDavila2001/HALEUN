@@ -3,7 +3,6 @@ import nachoHome from '../assets/Nacho_Menu.png';
 import nachoAdmin from '../assets/Nacho_Admin.png';
 import { useAuth } from '../context/AuthContext';
 import { useI18n } from '../context/I18nContext';
-import { createAdminSessionApi } from '../services/api';
 
 const studentOptions = [
   {
@@ -33,28 +32,28 @@ const studentOptions = [
 
 const adminOptions = [
   {
-    adminPath: '/admin/learning/unit/',
+    path: '/administracion/curriculum',
     title: 'home.adminCurriculumTitle',
     description: 'home.adminCurriculumDesc',
     icon: 'menu_book',
     color: 'green',
   },
   {
-    adminPath: '/admin/learning/user/',
+    path: '/administracion/users',
     title: 'home.adminUsersTitle',
     description: 'home.adminUsersDesc',
     icon: 'group',
     color: 'navy',
   },
   {
-    adminPath: '/admin/learning/level/',
+    path: '/administracion/levels',
     title: 'home.adminLevelsTitle',
     description: 'home.adminLevelsDesc',
     icon: 'stairs',
     color: 'maroon',
   },
   {
-    adminPath: '/admin/learning/diagnosticexam/',
+    path: '/administracion/exams',
     title: 'home.adminExamsTitle',
     description: 'home.adminExamsDesc',
     icon: 'quiz',
@@ -122,14 +121,6 @@ export default function Home() {
                   className={`group relative flex ${isAdministrator ? 'min-h-[96px]' : 'min-h-[132px]'} flex-1 items-center gap-5 overflow-hidden rounded-2xl border-2 border-transparent bg-white p-5 text-left shadow-sm transition-all duration-200 hover:bg-slate-50/80 hover:shadow-md sm:p-6 ${colors.card}`}
                   type="button"
                   onClick={() => {
-                    if (isAdministrator && option.adminPath) {
-                      createAdminSessionApi()
-                        .then(() => window.location.assign(option.adminPath))
-                        .catch(() => {
-                          // Keep the HALEUN JWT session if the bridge fails.
-                        });
-                      return;
-                    }
                     navigate(
                       option.chooseModelFirst ? '/modelos' : option.path,
                       option.chooseModelFirst ? { state: { returnTo: option.path } } : undefined,

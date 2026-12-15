@@ -33,6 +33,7 @@ from .views_speech import (
     SpeechServiceView,
 )
 from .views_ai import AIModelSelectionView
+from .views_admin_crud import AdminCrudView
 
 urlpatterns = [
     path('health/', HealthCheckView.as_view(), name='health-check'),
@@ -58,4 +59,6 @@ urlpatterns = [
     path('admin/speech/models/', SpeechModelsView.as_view(), name='speech-models'),
     path('admin/speech/capabilities/', SpeechCapabilitiesView.as_view(), name='speech-capabilities'),
     path('admin/speech/downloads/<str:job_id>/', SpeechDownloadStatusView.as_view(), name='speech-download-status'),
+    path('admin/data/<str:resource>/', AdminCrudView.as_view(), name='admin-data-list-create'),
+    path('admin/data/<str:resource>/<int:pk>/', AdminCrudView.as_view(), name='admin-data-detail'),
 ]

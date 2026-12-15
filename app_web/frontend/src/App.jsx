@@ -13,6 +13,7 @@ import Modelos from './pages/Modelos';
 import Register from './pages/Register';
 import Onboarding from './pages/Onboarding';
 import SpeechService from './pages/SpeechService';
+import AdminManagement from './pages/AdminManagement';
 function App() {
   return (
     <I18nProvider>
@@ -29,6 +30,7 @@ function App() {
               <Route path="/conversacion" element={<Conversacion />} />
               <Route path="/examen" element={<Examen />} />
               <Route path="/onboarding" element={<Onboarding />} />
+              <Route path="/administracion/:section" element={<ProtectedRoute allowedRoles={['administrator']} requireOnboarded={false}><AdminManagement /></ProtectedRoute>} />
               <Route
                 path="/administracion/speech"
                 element={(
