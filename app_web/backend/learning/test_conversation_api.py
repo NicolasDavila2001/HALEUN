@@ -486,19 +486,24 @@ class ConversationApiTests(TestCase):
     def test_finish_lesson_session_completes_lesson(self):
         session = self._create_practice_session()
 
-        response = self.client.post(
-            f'/api/conversation/{session.pk}/finish/',
-            {},
-            format='json',
-        )
+        with patch(
+            'learning.services.conversation_sessions.evaluate_lesson_session',
+            return_value={'score': 85, 'feedback': 'Buen trabajo.'},
+        ):
+            response = self.client.post(
+                f'/api/conversation/{session.pk}/finish/',
+                {},
+                format='json',
+            )
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertTrue(response.data['finished'])
         self.assertTrue(response.data['lesson_completed'])
         self.assertIsNotNone(response.data['advancement_id'])
         self.assertEqual(
             response.data['evaluation_score'],
-            float(settings.LESSON_PASSING_SCORE),
+            85,
         )
+        self.assertEqual(response.data['feedback'], 'Buen trabajo.')
 
         session.refresh_from_db()
         self.assertTrue(session.finished)
@@ -513,16 +518,20 @@ class ConversationApiTests(TestCase):
     def test_finish_lesson_session_is_idempotent(self):
         session = self._create_practice_session()
 
-        first = self.client.post(
-            f'/api/conversation/{session.pk}/finish/',
-            {},
-            format='json',
-        )
-        second = self.client.post(
-            f'/api/conversation/{session.pk}/finish/',
-            {},
-            format='json',
-        )
+        with patch(
+            'learning.services.conversation_sessions.evaluate_lesson_session',
+            return_value={'score': 85, 'feedback': 'Buen trabajo.'},
+        ):
+            first = self.client.post(
+                f'/api/conversation/{session.pk}/finish/',
+                {},
+                format='json',
+            )
+            second = self.client.post(
+                f'/api/conversation/{session.pk}/finish/',
+                {},
+                format='json',
+            )
 
         self.assertEqual(first.status_code, status.HTTP_200_OK)
         self.assertEqual(second.status_code, status.HTTP_200_OK)

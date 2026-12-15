@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import NachoLecc from '../assets/Nacho_Lecc.png';
 import { getLessonApi, getLessonsApi } from '../services/api';
@@ -146,7 +146,6 @@ export default function Lecciones() {
       setError(null);
       try {
         const data = await getLessonsApi({
-          type: filter === 'all' ? undefined : filter,
         });
         if (!cancelled) {
           setLessons(data);
@@ -167,7 +166,33 @@ export default function Lecciones() {
     return () => {
       cancelled = true;
     };
-  }, [filter, reloadKey]);
+  }, [reloadKey]);
+
+  const visibleLessons = useMemo(
+    () => (
+      filter === 'all'
+        ? lessons
+        : lessons.filter((lesson) => lesson.lesson_type === filter)
+    ),
+    [filter, lessons],
+  );
+
+  const unitGroups = useMemo(() => {
+    const groups = new Map();
+    visibleLessons.forEach((lesson) => {
+      const unitId = lesson.unit?.id || 'unknown';
+      if (!groups.has(unitId)) {
+        groups.set(unitId, {
+          id: unitId,
+          title: lesson.unit?.title || 'Unidad',
+          level: lesson.level,
+          lessons: [],
+        });
+      }
+      groups.get(unitId).lessons.push(lesson);
+    });
+    return Array.from(groups.values());
+  }, [visibleLessons]);
 
   async function openLesson(lesson) {
     if (lesson.status === 'locked') {
@@ -272,7 +297,7 @@ export default function Lecciones() {
           </div>
         )}
 
-        {!loading && !error && lessons.length === 0 && (
+        {!loading && !error && visibleLessons.length === 0 && (
           <div className="mx-auto max-w-xl rounded-xl border border-slate-200 bg-white p-8 text-center shadow-sm">
             <span className="material-symbols-outlined text-4xl text-slate-300">school</span>
             <p className="mt-2 text-sm font-semibold text-slate-600">
@@ -281,53 +306,90 @@ export default function Lecciones() {
           </div>
         )}
 
-        {!loading && !error && lessons.length > 0 && (
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {lessons.map((lesson) => {
-              const type = typeMeta[lesson.lesson_type] || typeMeta.vocabulary;
-              const status = statusMeta[lesson.status] || statusMeta.locked;
-              const locked = lesson.status === 'locked';
+        {!loading && !error && visibleLessons.length > 0 && (
+          <div className="space-y-6">
+            {unitGroups.map((unit) => {
+              const completed = unit.lessons.filter(
+                (lesson) => lesson.status === 'completed',
+              ).length;
+              const progress = Math.round((completed / unit.lessons.length) * 100);
 
               return (
-                <button
-                  key={lesson.id}
-                  type="button"
-                  onClick={() => openLesson(lesson)}
-                  disabled={locked}
-                  className={`flex flex-col justify-between rounded-xl border border-slate-200/90 bg-white p-4 text-left shadow-sm transition-all ${
-                    locked
-                      ? 'cursor-not-allowed opacity-70'
-                      : 'hover:-translate-y-0.5 hover:shadow-md'
-                  }`}
-                >
-                  <div>
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="inline-block rounded-full border border-slate-200 bg-slate-100 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-slate-700">
-                        {lesson.unit?.title || 'Unidad'}
-                      </span>
-                      <span className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide ${type.className}`}>
-                        <span className="material-symbols-outlined text-[13px]">{type.icon}</span>
-                        {type.label}
-                      </span>
-                      <span className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide ${status.className}`}>
-                        <span className="material-symbols-outlined text-[13px]">{status.icon}</span>
-                        {status.label}
+                <section key={unit.id} aria-labelledby={`unit-${unit.id}`}>
+                  <div className="mb-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div>
+                        <p className="text-xs font-bold uppercase tracking-wide text-unal-green">
+                          {unit.level
+                            ? `${unit.level.code} · ${unit.level.name}`
+                            : 'Nivel CEFR'}
+                        </p>
+                        <h3 id={`unit-${unit.id}`} className="mt-1 font-display text-lg font-bold text-unal-navy">
+                          {unit.title}
+                        </h3>
+                      </div>
+                      <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-600">
+                        {completed} de {unit.lessons.length} completadas
                       </span>
                     </div>
-                    <h3 className="mt-2.5 font-display text-base font-bold leading-snug text-[#0d3b66]">
-                      {lesson.title}
-                    </h3>
-                    <p className="mt-1 line-clamp-2 text-xs text-slate-500">
-                      {lesson.learning_objective}
-                    </p>
+                    <div className="mt-3 h-2 overflow-hidden rounded-full bg-slate-100">
+                      <div
+                        className="h-full rounded-full bg-unal-green transition-all"
+                        style={{ width: `${progress}%` }}
+                      />
+                    </div>
                   </div>
-                  <span className="mt-4 flex w-full items-center justify-center gap-1.5 rounded-lg bg-[#176c3f] px-4 py-2 text-xs font-bold text-white shadow-sm">
-                    {locked ? 'Completa la anterior' : lesson.status === 'completed' ? 'Repasar' : 'Comenzar'}
-                    <span className="material-symbols-outlined text-[15px]">
-                      {locked ? 'lock' : 'arrow_forward'}
-                    </span>
-                  </span>
-                </button>
+
+                  <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+                    {unit.lessons.map((lesson) => {
+                      const type = typeMeta[lesson.lesson_type] || typeMeta.vocabulary;
+                      const status = statusMeta[lesson.status] || statusMeta.locked;
+                      const locked = lesson.status === 'locked';
+
+                      return (
+                        <button
+                          key={lesson.id}
+                          type="button"
+                          onClick={() => openLesson(lesson)}
+                          disabled={locked}
+                          className={`flex flex-col justify-between rounded-xl border border-slate-200/90 bg-white p-4 text-left shadow-sm transition-all ${
+                            locked
+                              ? 'cursor-not-allowed opacity-70'
+                              : 'hover:-translate-y-0.5 hover:shadow-md'
+                          }`}
+                        >
+                          <div>
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <span className="inline-block rounded-full border border-slate-200 bg-slate-100 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-slate-700">
+                                Lección {lesson.order_index}
+                              </span>
+                              <span className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide ${type.className}`}>
+                                <span className="material-symbols-outlined text-[13px]">{type.icon}</span>
+                                {type.label}
+                              </span>
+                              <span className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide ${status.className}`}>
+                                <span className="material-symbols-outlined text-[13px]">{status.icon}</span>
+                                {status.label}
+                              </span>
+                            </div>
+                            <h4 className="mt-2.5 font-display text-base font-bold leading-snug text-[#0d3b66]">
+                              {lesson.title}
+                            </h4>
+                            <p className="mt-1 line-clamp-2 text-xs text-slate-500">
+                              {lesson.learning_objective}
+                            </p>
+                          </div>
+                          <span className="mt-4 flex w-full items-center justify-center gap-1.5 rounded-lg bg-[#176c3f] px-4 py-2 text-xs font-bold text-white shadow-sm">
+                            {locked ? 'Completa la anterior' : lesson.status === 'completed' ? 'Repasar' : 'Comenzar'}
+                            <span className="material-symbols-outlined text-[15px]">
+                              {locked ? 'lock' : 'arrow_forward'}
+                            </span>
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </section>
               );
             })}
           </div>
