@@ -23,11 +23,10 @@ export default function Conversacion() {
 
   const {
     status,
+    history,
     session,
     finishedResult,
     finishing,
-    learnerText,
-    tutorText,
     error,
     toggleRecording,
     finishConversation,
@@ -161,15 +160,41 @@ export default function Conversacion() {
             </div>
           ) : (
             <>
-              <div className="flex min-h-24 w-full items-center justify-center rounded-2xl border border-neutral-200/80 bg-white/95 p-4 text-center text-sm text-slate-700 shadow-sm">
-                {tutorText || 'Presiona el micrófono para empezar a hablar.'}
-                <div aria-hidden="true" className="ml-3 flex shrink-0 items-center gap-1">
-                  <span className="h-2 w-0.5 rounded-full bg-[#94b43b]/60" />
-                  <span className="h-3.5 w-0.5 rounded-full bg-[#94b43b]/80" />
-                  <span className="h-5 w-0.5 rounded-full bg-[#94b43b]" />
-                  <span className="h-2.5 w-0.5 rounded-full bg-[#94b43b]/70" />
-                  <span className="h-4 w-0.5 rounded-full bg-[#94b43b]" />
-                </div>
+              <div
+                className="flex max-h-[min(48vh,420px)] min-h-24 w-full flex-col gap-3 overflow-y-auto rounded-2xl border border-neutral-200/80 bg-white/95 p-3 shadow-sm sm:p-4"
+                aria-live="polite"
+                aria-label="Historial de conversación"
+              >
+                {history.length === 0 ? (
+                  <div className="flex min-h-16 items-center justify-center text-center text-sm text-slate-500">
+                    Presiona el micrófono para empezar a hablar.
+                  </div>
+                ) : (
+                  history.map((message, index) => {
+                    const isUser = message.role === 'user';
+                    return (
+                      <div
+                        key={`${message.role}-${index}`}
+                        className={`flex ${isUser ? 'justify-end' : 'justify-start'}`}
+                      >
+                        <div
+                          className={`max-w-[88%] rounded-2xl px-3 py-2.5 text-sm leading-relaxed shadow-sm ${
+                            isUser
+                              ? 'rounded-br-md bg-unal-navy text-white'
+                              : 'rounded-bl-md border border-slate-200 bg-slate-50 text-slate-700'
+                          }`}
+                        >
+                          <p className={`mb-1 text-[10px] font-bold uppercase tracking-wide ${
+                            isUser ? 'text-white/70' : 'text-unal-green'
+                          }`}>
+                            {isUser ? 'Tú' : 'Tutor'}
+                          </p>
+                          <p className="whitespace-pre-wrap">{message.content}</p>
+                        </div>
+                      </div>
+                    );
+                  })
+                )}
               </div>
 
               <button
@@ -187,7 +212,6 @@ export default function Conversacion() {
 
               <div className="text-center text-xs text-slate-600">
                 <p>{statusLabels[status] || status}</p>
-                {learnerText && <p className="mt-1">Tú: {learnerText}</p>}
                 {error && <p className="mt-1 max-w-md text-red-600">{error}</p>}
               </div>
 
