@@ -1,4 +1,5 @@
 import base64
+import requests
 from unittest.mock import patch
 
 from django.conf import settings
@@ -368,6 +369,70 @@ class ConversationApiTests(TestCase):
                 {'role': 'assistant', 'content': 'Previous tutor'},
             ],
         )
+
+    def test_turn_returns_bad_request_for_empty_speech(self):
+        session = self._create_practice_session()
+
+        with patch(
+            'learning.views_conversation.ConversationService'
+        ) as service_class:
+            service_class.return_value.process_turn.side_effect = ValueError(
+                'No speech detected'
+            )
+            response = self.client.post(
+                '/api/conversation/turn/',
+                {
+                    'session_id': session.pk,
+                    'audio': self._audio(),
+                },
+                format='multipart',
+            )
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(
+            response.data['detail'],
+            'No speech detected',
+        )
+
+    def test_turn_returns_gateway_timeout_when_inference_times_out(self):
+        session = self._create_practice_session()
+
+        with patch(
+            'learning.views_conversation.ConversationService'
+        ) as service_class:
+            service_class.return_value.process_turn.side_effect = (
+                requests.exceptions.Timeout()
+            )
+            response = self.client.post(
+                '/api/conversation/turn/',
+                {
+                    'session_id': session.pk,
+                    'audio': self._audio(),
+                },
+                format='multipart',
+            )
+
+        self.assertEqual(response.status_code, status.HTTP_504_GATEWAY_TIMEOUT)
+
+    def test_turn_returns_bad_gateway_when_inference_service_fails(self):
+        session = self._create_practice_session()
+
+        with patch(
+            'learning.views_conversation.ConversationService'
+        ) as service_class:
+            service_class.return_value.process_turn.side_effect = RuntimeError(
+                'provider unavailable'
+            )
+            response = self.client.post(
+                '/api/conversation/turn/',
+                {
+                    'session_id': session.pk,
+                    'audio': self._audio(),
+                },
+                format='multipart',
+            )
+
+        self.assertEqual(response.status_code, status.HTTP_502_BAD_GATEWAY)
 
     def test_turn_rejects_foreign_or_finished_session(self):
         other_user = User.objects.create_user(
