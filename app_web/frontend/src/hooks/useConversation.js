@@ -9,7 +9,6 @@ export function useConversation({
   mode,
   lessonId,
   interestCategoryId,
-  language = 'en',
 } = {}) {
   const [status, setStatus] = useState('idle');
   const [history, setHistory] = useState([]);
@@ -82,7 +81,6 @@ export function useConversation({
       const result = await conversationTurnApi(
         sessionId,
         audio,
-        language,
       );
 
       setLearnerText(result.learner_text);
