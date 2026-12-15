@@ -5,18 +5,19 @@ from django.conf import settings
 
 class LLMClient:
 
-    def __init__(self):
-        self.base_url = settings.LLM_BASE_URL.rstrip("/")
-        self.model = settings.LLM_MODEL
+    def __init__(self, base_url=None, model=None, api_key=None):
+        self.base_url = (base_url or settings.LLM_BASE_URL).rstrip("/")
+        self.model = model or settings.LLM_MODEL
         self.timeout = settings.LLM_TIMEOUT
 
         self.headers = {
             "Content-Type": "application/json"
         }
 
-        if settings.LLM_API_KEY:
+        api_key = api_key if api_key is not None else settings.LLM_API_KEY
+        if api_key:
             self.headers["Authorization"] = (
-                f"Bearer {settings.LLM_API_KEY}"
+                f"Bearer {api_key}"
             )
 
     def generate_response(

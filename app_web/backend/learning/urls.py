@@ -32,6 +32,7 @@ from .views_speech import (
     SpeechModelsView,
     SpeechServiceView,
 )
+from .views_ai import AIModelSelectionView
 
 urlpatterns = [
     path('health/', HealthCheckView.as_view(), name='health-check'),
@@ -44,6 +45,7 @@ urlpatterns = [
     path('conversation/turn/', ConversationTurnView.as_view(), name='conversation-turn'),
     path('conversation/<int:pk>/finish/', ConversationFinishView.as_view(), name='conversation-finish'),
     path('interest-categories/', InterestCategoryListView.as_view(), name='interest-category-list'),
+    path('ai/models/', AIModelSelectionView.as_view(), name='ai-model-selection'),
     path('lessons/', LessonListView.as_view(), name='lesson-list'),
     path('lessons/<int:pk>/', LessonDetailView.as_view(), name='lesson-detail'),
     path('lessons/<int:pk>/complete/', LessonCompleteView.as_view(), name='lesson-complete'),

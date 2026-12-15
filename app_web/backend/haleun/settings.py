@@ -176,8 +176,13 @@ GEMINI_TTS_VOICE = os.environ.get('GEMINI_TTS_VOICE', 'Kore')
 LLM_PROVIDER = os.environ.get(
     'LLM_PROVIDER', 'gemini' if GEMINI_API_KEY else 'external'
 )
+DEFAULT_LLM_PROVIDER = os.environ.get('DEFAULT_LLM_PROVIDER', LLM_PROVIDER)
+DEFAULT_LLM_MODEL = os.environ.get(
+    'DEFAULT_LLM_MODEL',
+    os.environ.get('LLM_MODEL', 'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free'),
+)
 SPEECH_PROVIDER = os.environ.get(
-    'SPEECH_PROVIDER', 'gemini' if GEMINI_API_KEY else 'external'
+    'SPEECH_PROVIDER', 'external'
 )
 DEFAULT_INITIAL_TOKENS = int(os.environ.get('DEFAULT_INITIAL_TOKENS', '50000'))
 API_KEY_ENCRYPTION_KEY = os.environ.get('API_KEY_ENCRYPTION_KEY', '')
