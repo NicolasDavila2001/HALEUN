@@ -12,7 +12,7 @@ export default function AvatarBuho({
   const [bocaAbierta, setBocaAbierta] = useState(false);
 
   useEffect(() => {
-    if (estaGenerandoTexto || estaEscuchandoUsuario) {
+    if (estaGenerandoTexto) {
       setEstaParpadeando(false);
       return undefined;
     }
@@ -27,7 +27,7 @@ export default function AvatarBuho({
       clearInterval(intervalId);
       clearTimeout(timeoutId);
     };
-  }, [estaGenerandoTexto, estaEscuchandoUsuario]);
+  }, [estaGenerandoTexto]);
 
   useEffect(() => {
     if (!estaGenerandoTexto) {
@@ -45,7 +45,7 @@ export default function AvatarBuho({
 
   const imagenActual = estaGenerandoTexto
     ? bocaAbierta ? buhoHablando : buhoNormal
-    : !estaEscuchandoUsuario && estaParpadeando
+    : estaParpadeando
       ? buhoParpadeo
       : buhoNormal;
 

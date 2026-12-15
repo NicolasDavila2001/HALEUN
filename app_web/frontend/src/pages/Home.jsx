@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import nachoHome from '../assets/Nacho_Menu.png';
+import nachoAdmin from '../assets/Nacho_Admin.png';
 import { useAuth } from '../context/AuthContext';
 import { useI18n } from '../context/I18nContext';
 import { createAdminSessionApi } from '../services/api';
@@ -157,7 +158,7 @@ export default function Home() {
             <img
               alt="Búho mascota de la Universidad Nacional"
               className="relative h-[300px] w-full object-contain drop-shadow-md transition-transform duration-300 hover:scale-[1.03] md:h-full md:max-h-[560px]"
-              src={nachoHome}
+              src={isAdministrator ? nachoAdmin : nachoHome}
             />
           </div>
 

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import nachoModelos from '../assets/Nacho_mod.png';
 
@@ -32,6 +33,8 @@ const models = [
 export default function Modelos() {
   const navigate = useNavigate();
   const location = useLocation();
+  const [selectedModel, setSelectedModel] = useState(models[0].id);
+  const [apiKey, setApiKey] = useState('');
   const returnTo = ['/lecciones', '/categorias'].includes(location.state?.returnTo)
     ? location.state.returnTo
     : '/inicio';
@@ -71,27 +74,36 @@ export default function Modelos() {
             />
           </div>
 
-          <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
-            {models.map((model) => (
-              <button
-                key={model.id}
-                type="button"
-                aria-pressed={Boolean(model.selected)}
-                className={`group flex min-h-[88px] min-w-0 items-center gap-3 rounded-2xl border p-3 text-left transition-all hover:shadow-md sm:min-h-[112px] sm:p-4 ${
-                  model.selected
-                    ? 'border-unal-green/60 bg-unal-green-light shadow-sm'
-                    : 'border-slate-200 bg-white shadow-sm hover:border-unal-green/40'
-                }`}
-                data-model={model.id}
+          <div className="flex min-w-0 flex-col gap-4">
+            <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+              <label htmlFor="ai-model" className="mb-2 block text-sm font-bold text-unal-navy">
+                Modelo de inteligencia artificial
+              </label>
+              <select
+                id="ai-model"
+                value={selectedModel}
+                onChange={(event) => setSelectedModel(event.target.value)}
+                className="w-full rounded-xl border-slate-300 bg-white px-4 py-3 text-sm font-semibold text-slate-700 focus:border-unal-green focus:ring-unal-green"
               >
-                <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl shadow-sm transition-transform group-hover:scale-105 sm:h-14 sm:w-14 ${model.iconStyle}`}>
-                  <span className="material-symbols-outlined text-[30px]">{model.icon}</span>
-                </span>
-                <span className="min-w-0 truncate text-sm font-bold tracking-tight text-on-surface sm:text-base">
-                  {model.name}
-                </span>
-              </button>
-            ))}
+                {models.map((model) => <option key={model.id} value={model.id}>{model.name}</option>)}
+              </select>
+            </section>
+
+            <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+              <label htmlFor="ai-api-key" className="mb-2 block text-sm font-bold text-unal-navy">
+                API key <span className="font-medium text-slate-500">(opcional)</span>
+              </label>
+              <input
+                id="ai-api-key"
+                type="password"
+                autoComplete="off"
+                value={apiKey}
+                onChange={(event) => setApiKey(event.target.value)}
+                placeholder="Ingresa tu API key si deseas usar una propia"
+                className="w-full rounded-xl border-slate-300 px-4 py-3 text-sm text-slate-700 placeholder:text-slate-400 focus:border-unal-green focus:ring-unal-green"
+              />
+              <p className="mt-2 text-xs text-slate-500">Puedes dejar este campo vacío para continuar con la configuración disponible.</p>
+            </section>
           </div>
         </section>
 

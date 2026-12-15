@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import NachoMod from '../assets/Nacho_mod.png';
+import NachoTema from '../assets/Nacho_tema.png';
 import { getInterestCategoriesApi } from '../services/api';
 
 export default function Categorias() {
@@ -79,8 +79,8 @@ export default function Categorias() {
         </p>
       </header>
 
-      <section className="mx-auto mt-4 grid min-h-0 w-full max-w-6xl flex-1 grid-cols-1 gap-4 overflow-y-auto md:grid-cols-[minmax(0,1fr)_260px]">
-        <div className="min-w-0">
+      <section className="mx-auto mt-4 grid min-h-0 w-full max-w-6xl flex-1 grid-cols-1 gap-4 overflow-y-auto md:grid-cols-[minmax(0,1fr)_minmax(280px,0.8fr)]">
+        <div className="min-w-0 overflow-y-auto pr-1">
           {loading && (
             <div className="flex items-center justify-center rounded-2xl border border-slate-200 bg-white py-16 text-sm font-semibold text-slate-500">
               <span className="material-symbols-outlined mr-2 animate-spin">progress_activity</span>
@@ -111,7 +111,7 @@ export default function Categorias() {
           )}
 
           {!loading && !error && categories.length > 0 && (
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="grid grid-cols-2 gap-3">
               {categories.map((category) => (
                 <button
                   key={category.id}
@@ -160,11 +160,11 @@ export default function Categorias() {
           )}
         </div>
 
-        <div className="hidden items-center justify-center md:flex">
+        <div className="hidden min-h-[360px] items-center justify-center md:flex">
           <img
-            src={NachoMod}
+            src={NachoTema}
             alt="Mascota búho de HALEUN"
-            className="h-[min(55vh,440px)] w-full max-w-[260px] object-contain mix-blend-multiply"
+            className="h-[min(65vh,520px)] w-full max-w-[420px] object-contain mix-blend-multiply"
           />
         </div>
       </section>

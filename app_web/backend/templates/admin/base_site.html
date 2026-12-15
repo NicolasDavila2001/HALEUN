@@ -1,0 +1,29 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block extrastyle %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'learning/admin_haleun.css' %}">
+{% endblock %}
+
+{% block branding %}
+  <div class="haleun-admin-brand">
+    <a id="site-name" href="{% url 'admin:index' %}">
+      <img src="{% static 'learning/LHaleun.png' %}" alt="HALEUN">
+      <span class="haleun-brand-copy"><strong>HALEUN <b>UNAL</b></strong><small>Foreign Language Learning</small></span>
+    </a>
+    <div class="haleun-admin-center">
+      <span class="haleun-level"><span aria-hidden="true">✿</span> Nivel actual: <strong>Administrador</strong></span>
+      <img src="{% static 'learning/Logou.png' %}" alt="Universidad Nacional de Colombia">
+    </div>
+  </div>
+{% endblock %}
+
+{% block nav-global %}{% endblock %}
+
+{% block footer %}
+  <div id="footer" class="haleun-admin-footer">
+    <div><span class="haleun-footer-dot"></span><strong>Universidad Nacional de Colombia</strong><span class="haleun-footer-separator">·</span><span>Foreign Language Learning Portal (HALEUN)</span></div>
+    <nav aria-label="Enlaces institucionales"><a href="#guide">Guía</a><span>|</span><a href="#help">Mesa de ayuda</a><span>|</span><a href="#terms">Términos</a></nav>
+  </div>
+{% endblock %}
