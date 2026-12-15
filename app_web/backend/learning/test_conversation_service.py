@@ -9,7 +9,10 @@ class ConversationServiceTests(TestCase):
     def setUp(self):
         self.speech = Mock()
         self.llm = Mock()
-        self.speech.transcribe.return_value = {"text": "Hello tutor"}
+        self.speech.transcribe.return_value = {
+            "text": "Hello tutor",
+            "language": "en",
+        }
         self.llm.generate_response.return_value = json.dumps(
             {
                 "segments": [
@@ -29,12 +32,11 @@ class ConversationServiceTests(TestCase):
             audio=b"recorded-audio",
             system_instruction="Be a helpful tutor.",
             history=[{"role": "assistant", "content": "Welcome."}],
-            language="es",
         )
 
         self.speech.transcribe.assert_called_once_with(
             b"recorded-audio",
-            language="es",
+            language="auto",
         )
         self.llm.generate_response.assert_called_once_with(
             text="Hello tutor",
@@ -58,7 +60,6 @@ class ConversationServiceTests(TestCase):
             self.service.process_turn(
                 audio=b"recorded-audio",
                 system_instruction="Be a helpful tutor.",
-                language="en",
             )
 
         self.llm.generate_response.assert_not_called()
@@ -76,7 +77,23 @@ class ConversationServiceTests(TestCase):
             self.service.process_turn(
                 audio=b"recorded-audio",
                 system_instruction="Be a helpful tutor.",
-                language="en",
             )
 
         self.speech.synthesize_multilingual.assert_not_called()
+
+    def test_process_turn_rejects_languages_outside_supported_pair(self):
+        self.speech.transcribe.return_value = {
+            "text": "Bonjour",
+            "language": "fr",
+        }
+
+        with self.assertRaisesRegex(
+            ValueError,
+            "Only English and Spanish audio are supported",
+        ):
+            self.service.process_turn(
+                audio=b"recorded-audio",
+                system_instruction="Be a helpful tutor.",
+            )
+
+        self.llm.generate_response.assert_not_called()

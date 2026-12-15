@@ -286,11 +286,6 @@ class ConversationTurnSerializer(serializers.Serializer):
         allow_empty_file=False
     )
 
-    language = serializers.ChoiceField(
-        choices=["en", "es"],
-        default="en"
-    )
-
     def validate_audio(self, audio):
         max_size = 10 * 1024 * 1024
 

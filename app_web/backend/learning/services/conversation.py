@@ -33,7 +33,7 @@ class ConversationService:
         audio,
         system_instruction: str,
         history: list[dict] | None = None,
-        language: str = "en"
+        language: str = "auto"
     ) -> dict:
 
         started_at = time.perf_counter()
@@ -51,6 +51,10 @@ class ConversationService:
 
         if not learner_text:
             raise ValueError("No speech detected")
+
+        detected_language = transcription.get("language")
+        if detected_language and detected_language not in ("en", "es"):
+            raise ValueError("Only English and Spanish audio are supported")
 
         llm_started_at = time.perf_counter()
         logger.info("Conversation turn: starting LLM")

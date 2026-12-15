@@ -214,7 +214,7 @@ export function startConversationApi({ mode, lessonId, interestCategoryId }) {
   return apiRequest('/conversation/start/', { method: 'POST', body });
 }
 
-export function conversationTurnApi(sessionId, audio, language = 'en') {
+export function conversationTurnApi(sessionId, audio) {
   const formData = new FormData();
 
   const extension = audio.type.includes('mp4')
@@ -225,7 +225,6 @@ export function conversationTurnApi(sessionId, audio, language = 'en') {
 
   formData.append('session_id', String(sessionId));
   formData.append('audio', audio, `learner.${extension}`);
-  formData.append('language', language);
 
   return apiRequest('/conversation/turn/', {
     method: 'POST',

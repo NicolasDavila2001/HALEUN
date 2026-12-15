@@ -114,7 +114,6 @@ class ConversationTurnView(APIView):
                 audio=data['audio'],
                 system_instruction=instruction,
                 history=history,
-                language=data['language'],
             )
         except ValueError as error:
             return Response(
